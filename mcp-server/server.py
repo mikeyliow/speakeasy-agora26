@@ -4,6 +4,9 @@
 - GET /dashboard     live teacher dashboard (self-contained HTML, refreshes every 3 s);
                      click a student to read their conversations
 - GET /api/reports   every saved report as a JSON array
+- GET /demo.mp4      the concept video shown on the "How it works" tab
+
+The port comes from the PORT environment variable (default 8765).
 
 Each save_report call appends one JSON line to data/reports.jsonl. Text only, no audio.
 
@@ -21,18 +24,20 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 HERE = Path(__file__).parent
 DATA_FILE = Path(os.environ.get("REPORTS_FILE", HERE / "data" / "reports.jsonl"))
 SAMPLE_FILE = HERE.parent / "teacher-report" / "sample_reports.jsonl"
+DEMO_VIDEO = HERE.parent / "docs" / "demo.mp4"
+PORT = int(os.environ.get("PORT", "8765"))
 MISTAKE_TYPES = ("grammar", "wrong_word", "pronunciation")
 CHILD_SPEAKERS = ("child", "user", "student", "kid")
 _lock = threading.Lock()
 
 # host 0.0.0.0 so a tunnel (cloudflared / ngrok) can forward to it.
 # stateless + JSON responses: the simplest shape for any MCP client to call.
-mcp = FastMCP("speakeasy", host="0.0.0.0", port=8765, stateless_http=True, json_response=True)
+mcp = FastMCP("speakeasy", host="0.0.0.0", port=PORT, stateless_http=True, json_response=True)
 
 
 class Hesitation(BaseModel):
@@ -137,6 +142,13 @@ async def api_reports(request: Request) -> JSONResponse:
     return JSONResponse(read_reports(), headers={"Cache-Control": "no-store"})
 
 
+@mcp.custom_route("/demo.mp4", methods=["GET"])
+async def demo_video(request: Request) -> Response:
+    if not DEMO_VIDEO.exists():
+        return Response(status_code=404)
+    return FileResponse(DEMO_VIDEO, media_type="video/mp4")
+
+
 @mcp.custom_route("/", methods=["GET"])
 async def home(request: Request) -> RedirectResponse:
     return RedirectResponse("/dashboard")
@@ -183,7 +195,34 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
 header svg{width:44px;height:44px;flex:none}
 .brand{font-size:1.7rem;font-weight:700}
 .brand small{font-size:1.05rem;font-weight:400;color:var(--muted);margin-left:6px}
-.live{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--hes-bg);color:var(--hes);
+.tabs{margin-left:auto;display:flex;gap:6px;background:var(--tile);border-radius:999px;padding:4px}
+.tabs a{padding:6px 16px;border-radius:999px;color:var(--muted);font-weight:600;text-decoration:none;font-size:.95rem}
+.tabs a.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tabs a:focus-visible{outline:2px solid var(--teal)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:26px;margin-bottom:30px}
+.step{position:relative;background:var(--tile);border-radius:16px;padding:14px 14px 16px}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.2rem}
+.step i{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-style:normal;font-weight:700;align-items:center;justify-content:center;margin-bottom:6px}
+.step b{display:block}
+.step span{color:var(--muted);font-size:.92rem}
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-bottom:30px;align-items:start}
+.demo video{width:100%;border-radius:16px;background:#000;display:block}
+.demo figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.demo figure{margin:0}
+.use{margin:0;padding-left:1.3em}
+.use li{margin-bottom:8px}
+.try{background:var(--tile);border-radius:16px;padding:16px;margin-top:14px}
+.try code{background:#fff;border-radius:8px;padding:3px 8px;font-size:.92rem;word-break:break-all}
+.btn{margin-top:10px;background:var(--coral);color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover,.btn:focus-visible{background:#e0703f;outline:none}
+.btn:disabled{opacity:.6;cursor:default}
+#trymsg{display:block;margin-top:8px;color:var(--ok);font-weight:600;min-height:1.4em}
+.refs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.refs a{display:block;background:var(--tile);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;border:2px solid transparent}
+.refs a:hover,.refs a:focus-visible{border-color:var(--teal);background:#fff;outline:none}
+.refs b{display:block}
+.refs span{color:var(--muted);font-size:.9rem}
+.live{display:flex;align-items:center;gap:7px;background:var(--hes-bg);color:var(--hes);
 font-weight:700;font-size:.85rem;border-radius:999px;padding:5px 14px;letter-spacing:.04em}
 .live i{width:9px;height:9px;border-radius:50%;background:var(--hes)}
 .live.off{background:var(--tile);color:var(--muted)}.live.off i{background:var(--muted)}
@@ -238,7 +277,7 @@ padding:12px 16px;border:2px solid transparent;width:100%;text-align:left;font:i
 .stuck li:last-child{border-bottom:0}
 .stuck span{color:var(--ok);font-weight:600}
 .none{color:var(--muted);margin:0}
-@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 24px}.row .ex{grid-column:1}.cols{grid-template-columns:1fr}}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.step:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-25px;transform:translateX(50%)}.demo{grid-template-columns:1fr}.refs{grid-template-columns:1fr}.tabs{margin-left:0}header{flex-wrap:wrap}.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 24px}.row .ex{grid-column:1}.cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -248,10 +287,51 @@ padding:12px 16px;border:2px solid transparent;width:100%;text-align:left;font:i
 <header>
   <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H19l-10 8 2-8.4A8 8 0 0 1 2 28V14a8 8 0 0 1 8-8z" fill="#56c6b0"/><circle cx="17" cy="18" r="4.2" fill="#fff"/><circle cx="31" cy="18" r="4.2" fill="#fff"/><circle cx="18" cy="18.5" r="2" fill="#2b2d42"/><circle cx="32" cy="18.5" r="2" fill="#2b2d42"/><path d="M19.5 26.5c2.5 2.6 6.5 2.6 9 0" fill="none" stroke="#2b2d42" stroke-width="2" stroke-linecap="round"/></svg>
   <div class="brand">SpeakEasy<small>for teachers</small></div>
+  <nav class="tabs"><a href="#" id="tab-dash" class="on">Dashboard</a><a href="#how" id="tab-how">How it works</a></nav>
   <div class="live" id="live"><i></i><span id="livetext">LIVE</span></div>
 </header>
 <p class="sub" id="sub">Show &amp; Tell</p>
 <div id="view"></div>
+<div id="how" hidden>
+<h2>The flow</h2>
+<section class="flow">
+  <div class="step"><i>1</i><b>Child tells a story</b><span>Show and tell, one device each</span></div>
+  <div class="step"><i>2</i><b>ESP-Mosaico device</b><span>Mic, speaker, AI button</span></div>
+  <div class="step"><i>3</i><b>Agora Conversational AI</b><span>Listens, helps, practises</span></div>
+  <div class="step"><i>4</i><b>save_report</b><span>One MCP tool call per session</span></div>
+  <div class="step"><i>5</i><b>This dashboard</b><span>Updates within 3 seconds</span></div>
+</section>
+<h2>How to use it</h2>
+<section class="demo">
+  <figure><video src="/demo.mp4" controls preload="metadata" playsinline></video>
+    <figcaption>Concept video. The per-word live view shown in it is not built; this dashboard updates when a session ends.</figcaption></figure>
+  <div>
+    <ol class="use">
+      <li>Give each child a device. They press the orange AI button.</li>
+      <li>SpeakEasy asks the question and listens to the story without correcting.</li>
+      <li>If the child gets stuck, it finishes the sentence with them.</li>
+      <li>After the story it practises each mistake once, then tells the child their report.</li>
+      <li>The report lands on the Dashboard tab. Click a student to read the conversation.</li>
+    </ol>
+    <div class="try">
+      <b>Try it now</b><br>
+      The agent connects to <code id="mcpurl">/mcp</code> and calls <code>save_report</code>.
+      This button sends the same call with a made-up session.<br>
+      <button class="btn" id="trybtn">Add a demo session</button>
+      <span id="trymsg" role="status"></span>
+    </div>
+  </div>
+</section>
+<h2>References</h2>
+<ul class="refs">
+  <li><a href="https://github.com/mikeyliow/speakeasy-agora26" target="_blank" rel="noopener"><b>Source code</b><span>GitHub: prompt, server, docs</span></a></li>
+  <li><a href="https://docs.agora.io/en/conversational-ai/overview/product-overview" target="_blank" rel="noopener"><b>Agora Conversational AI</b><span>The voice agent engine</span></a></li>
+  <li><a href="https://botstation.agora.io" target="_blank" rel="noopener"><b>Agora Bot Station</b><span>Bot setup and device pairing</span></a></li>
+  <li><a href="https://mosaico.ai" target="_blank" rel="noopener"><b>ESP-Mosaico</b><span>The ESP32-S31 device</span></a></li>
+  <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener"><b>Model Context Protocol</b><span>How the agent calls our tool</span></a></li>
+  <li><a href="/api/reports" target="_blank" rel="noopener"><b>Raw data</b><span>Every saved report as JSON</span></a></li>
+</ul>
+</div>
 </div>
 </main>
 <script>
@@ -352,7 +432,50 @@ function detail(k) {
     <h2>${n(sessions.length, "conversation")}</h2>${sessions.map(session).join("")}`;
 }
 
+const DEMOS = [
+  {child_name: "Daniel", sentences_spoken: 3,
+   hesitations: [{said: "And then... um...", suggestion: "You can say: And then we flew a kite."}],
+   mistakes: [{type: "grammar", said: "I runned", correct: "I ran"}, {type: "pronunciation", said: "wed kite", correct: "red kite"}],
+   practised: ["I ran", "red"], summary: "Daniel told a lively story about the park. Practise \"ran\" and the \"r\" sound.",
+   transcript: [["coach", "Hello, I'm SpeakEasy! It's show and tell time. What did you do on the weekend?"], ["child", "I runned to the park with my sister."],
+     ["coach", "Wow! What happened next?"], ["child", "We had a wed kite."], ["coach", "Cool! And then?"], ["child", "And then... um..."],
+     ["coach", "You can say: And then we flew a kite."], ["child", "And then we flew a kite."],
+     ["coach", "Great story! Let's practise. We say: I ran to the park. Your turn!"], ["child", "I ran to the park."],
+     ["coach", "Well done! Red. Rrr-ed. Your turn!"], ["child", "Red."],
+     ["coach", "Well done! All done! Here is your report. You told three sentences. You got stuck one time, and you finished it. We fixed: runned to ran, wed to red. Keep practising: ran, red. Great speaking today!"]]},
+  {child_name: "Hana", sentences_spoken: 3, hesitations: [],
+   mistakes: [{type: "wrong_word", said: "foot gloves", correct: "socks"}],
+   practised: ["socks"], summary: "Hana spoke clearly about shopping with her aunt. One word mix-up.",
+   transcript: [["coach", "Hello, I'm SpeakEasy! It's show and tell time. What did you do on the weekend?"], ["child", "I went shopping with my aunty."],
+     ["coach", "Wow! What happened next?"], ["child", "She bought me pink foot gloves."], ["coach", "Cool! And then?"], ["child", "Then we ate noodles."],
+     ["coach", "Great story! Let's practise. We say: She bought me pink socks. Your turn!"], ["child", "She bought me pink socks."],
+     ["coach", "Well done! All done! Here is your report. You told three sentences. You never got stuck. We fixed: foot gloves to socks. Keep practising: socks. Great speaking today!"]]}
+];
+let demoIndex = 0;
+async function addDemo() {
+  const d = DEMOS[demoIndex++ % DEMOS.length];
+  const args = {...d, topic: "What did you do on the weekend?", transcript: d.transcript.map(([speaker, text]) => ({speaker, text}))};
+  $("trybtn").disabled = true; $("trymsg").textContent = "Sending…";
+  try {
+    const res = await fetch("/mcp", {method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+      body: JSON.stringify({jsonrpc: "2.0", id: Date.now(), method: "tools/call", params: {name: "save_report", arguments: args}})});
+    const out = await res.json();
+    if (out.error || (out.result && out.result.isError)) throw new Error("rejected");
+    $("trymsg").textContent = "Saved a session for " + d.child_name + ". Open the Dashboard tab to see it.";
+    load();
+  } catch (e) {
+    $("trymsg").textContent = "Could not save. Is the server running?";
+  }
+  $("trybtn").disabled = false;
+}
+$("trybtn").addEventListener("click", addDemo);
+$("mcpurl").textContent = location.origin + "/mcp";
+
 function render() {
+  const how = location.hash === "#how";
+  $("how").hidden = !how; $("view").hidden = how;
+  $("tab-how").className = how ? "on" : ""; $("tab-dash").className = how ? "" : "on";
   const list = group(arr(data));
   const topic = data.length ? data[data.length - 1].topic : "";
   $("sub").textContent = "Show & Tell" + (topic ? ": “" + topic + "”" : "") + " · " + n(list.length, "student");
@@ -392,5 +515,5 @@ if __name__ == "__main__":
         print("Cleared", DATA_FILE)
     if "--seed" in sys.argv:
         print("Seeded %d sample sessions" % seed())
-    print("Dashboard: http://localhost:8765/dashboard   MCP: http://localhost:8765/mcp")
+    print(f"Dashboard: http://localhost:{PORT}/dashboard   MCP: http://localhost:{PORT}/mcp")
     mcp.run(transport="streamable-http")

@@ -25,6 +25,14 @@ The first version logged every turn (`log_turn`) and built a static page with `t
 - **Links and secrets:** relative Markdown links resolve; no 32-character hex strings in tracked files.
 - Server stopped and test data deleted afterwards.
 
+## Deployment
+
+- Deployed to Railway: https://speakeasy-agora26-production.up.railway.app (project `speakeasy-agora26`, workspace "mky's", one service, built from the root `Dockerfile`, started with `--seed`).
+- Checked on the live URL: dashboard 200, seven seeded students from `/api/reports`, the video, and `ping` plus the tool list over `/mcp`. The "Add a demo session" button was clicked on the local copy only.
+- The Railway CLI in this folder was resolving to an unrelated project (`heirlight`), so the deploy was run with `--new` into the personal workspace. Nothing in `heirlight` was touched.
+- No persistent volume: reports saved on the live site are lost on restart. No login: anyone with the URL can read it and add sessions.
+- The dashboard has a "How it works" tab with the flow, usage steps, a demo button and reference links. `docs/demo.mp4` (the team's 30-second concept video) is committed and served at `/demo.mp4`.
+
 ## Not verified
 
 - **MCP server with Bot Station.** Only tested locally. Whether Bot Station accepts streamable HTTP (rather than SSE) is unconfirmed; the one-line fallback is in `mcp-server/README.md`.

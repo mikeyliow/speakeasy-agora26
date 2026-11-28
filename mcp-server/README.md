@@ -1,12 +1,13 @@
 # MCP server and live teacher dashboard
 
-One file, one process (`server.py`), on port 8765:
+One file, one process (`server.py`), on port 8765 (or `PORT` if set):
 
 | Path | What it is |
 |---|---|
 | `/mcp` | MCP endpoint (streamable HTTP) that the Bot Station agent calls |
 | `/dashboard` | Live teacher dashboard: where the class and each student are struggling. Click a student to read their conversations. Refreshes every 3 seconds |
 | `/api/reports` | Every saved report, as a JSON array |
+| `/demo.mp4` | The concept video shown on the dashboard's "How it works" tab |
 
 When a child finishes a session, the agent calls `save_report` once. The server appends one line to `data/reports.jsonl`, and the dashboard shows it within 3 seconds. Text only: no audio, no database.
 
@@ -56,6 +57,15 @@ Flags:
 
 - `--seed` loads the sample sessions from `../teacher-report/sample_reports.jsonl` (7 children, show-and-tell), stamped with today's time. It skips samples that are already loaded.
 - `--reset` deletes `data/reports.jsonl` first. For a clean demo start: `python server.py --reset --seed`, or `--reset` alone for an empty dashboard.
+
+## Deployed copy (Railway)
+
+A copy runs at https://speakeasy-agora26-production.up.railway.app, built from the `Dockerfile` in the repo root and started with `--seed`.
+
+- Dashboard: https://speakeasy-agora26-production.up.railway.app/dashboard
+- MCP URL for Bot Station: `https://speakeasy-agora26-production.up.railway.app/mcp` (no tunnel needed)
+- Storage is not persistent: every restart or redeploy goes back to the seven sample students.
+- Redeploy after changes, from the repo root: `railway up`
 
 ## Test
 

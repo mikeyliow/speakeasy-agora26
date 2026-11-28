@@ -22,7 +22,9 @@ Replies are 15 words or fewer, apart from the closing report, so the child does 
 
 ## Demo
 
-Video (2 minutes): **[add video link here]**
+Live teacher dashboard (sample data): **https://speakeasy-agora26-production.up.railway.app**
+
+Video (2 minutes): **[add video link here]** · 30-second concept video: [docs/demo.mp4](docs/demo.mp4)
 
 Script and shot list: [demo/script.md](demo/script.md) · Test lines: [demo/test-lines.md](demo/test-lines.md)
 
@@ -128,6 +130,7 @@ The coaching behaviour lives in the [bot/](bot/) folder:
 - **Where the class is struggling:** four totals (pronunciation, grammar, wrong words, hesitation), with the biggest one marked.
 - **Students:** one row per child with their main struggle and two examples, such as "tree monkeys → three monkeys". A child with no issues shows "Doing well".
 - **Conversation history:** click a student to read each of their conversations, with mistakes underlined, the moments they got stuck, and the words practised.
+- **How it works tab:** the flow, how to use it, a button that adds a made-up session through the real `save_report` call, and reference links.
 - The page refreshes every 3 seconds, so a report appears moments after a child finishes.
 
 ![One student's conversation history](docs/student-detail.png)
@@ -136,7 +139,7 @@ The coaching behaviour lives in the [bot/](bot/) folder:
 cd mcp-server && python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python server.py --seed
 ```
 
-Then open http://localhost:8765/dashboard. `--seed` loads the sample sessions.
+Then open http://localhost:8765/dashboard. `--seed` loads the sample sessions. The same server is deployed on Railway at https://speakeasy-agora26-production.up.railway.app.
 
 The same process is the MCP server: the agent calls its `save_report` tool once per session. Details and the Bot Station hookup: [mcp-server/README.md](mcp-server/README.md). The server and dashboard are tested locally with an MCP client; the link from Bot Station needs a public tunnel.
 

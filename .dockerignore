@@ -1,0 +1,9 @@
+.git
+.venv
+**/.venv
+**/__pycache__
+mcp-server/data
+node_modules
+.env
+*.local
+.claude
