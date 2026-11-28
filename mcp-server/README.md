@@ -1,24 +1,34 @@
-# MCP server: per-child turn log (stretch)
+# MCP server and live teacher dashboard
 
-A single-file MCP server (`server.py`). The Bot Station agent calls its one tool after each child turn, and the server appends a line to `data/turns.jsonl`. The teacher report (`../teacher-report/`) reads that file. Text only: no audio, no database.
+One file, one process (`server.py`), on port 8765:
 
-## Tool
-
-`log_turn(child_id, child_said, corrected_to=None, hesitation=False, target_phrase_used=None)` returns `"ok"`.
-
-| Input | Meaning |
+| Path | What it is |
 |---|---|
-| `child_id` | Child's name or device label |
-| `child_said` | What the child said |
-| `corrected_to` | The corrected sentence, if the coach corrected something |
-| `hesitation` | `true` if the child said "um"/"ah", paused or stopped mid-sentence |
-| `target_phrase_used` | A target phrase the child used correctly, e.g. "I would like" |
+| `/mcp` | MCP endpoint (streamable HTTP) that the Bot Station agent calls |
+| `/dashboard` | Live teacher dashboard, refreshes every 3 seconds |
+| `/api/reports` | Every saved report, as a JSON array |
 
-Each line in `data/turns.jsonl` looks like this:
+When a child finishes a session, the agent calls `save_report` once. The server appends one line to `data/reports.jsonl`, and the dashboard shows it within 3 seconds. Text only: no audio, no database.
 
-```json
-{"ts": "2026-11-28T14:02:11+08:00", "child_id": "Aina", "child_said": "I want two apple", "corrected_to": "I want two apples", "hesitation": false, "target_phrase_used": null}
-```
+![Teacher dashboard with the sample data](../docs/teacher-dashboard.png)
+
+## Tools
+
+`save_report(...)` returns `"saved"`. Every argument is optional, so a partial report is still saved.
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `child_name` | string, default "Student" | The child's name |
+| `topic` | string | What the child talked about |
+| `sentences_spoken` | integer | How many sentences the child said |
+| `hesitations` | list of `{said, suggestion}` | Each time the child got stuck, and the starter phrase offered |
+| `mistakes` | list of `{type, said, correct}` | `type` is `grammar`, `wrong_word` or `pronunciation` (anything else is saved as `grammar`) |
+| `practised` | list of strings | Words or phrases practised |
+| `summary` | string | One or two sentences for the teacher |
+
+The server adds `ts` (timestamp) and a short `session_id` to each line.
+
+`ping()` returns `"ok"`. Use it to test the connection.
 
 ## Run
 
@@ -26,38 +36,37 @@ Needs Python 3.10 or newer.
 
 ```bash
 cd mcp-server
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python server.py
+python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python server.py --seed
 ```
 
-The server listens on `http://localhost:8765/mcp` (streamable HTTP).
-
-Test it from a second terminal (writes one row with `child_id` "test-child"):
-
-```bash
-source .venv/bin/activate
-python test_client.py
-```
-
-## Connect it to Bot Station
-
-Bot Station needs a public HTTPS URL. Open a tunnel with either tool:
+Then, in a second terminal:
 
 ```bash
 cloudflared tunnel --url http://localhost:8765
 ```
 
+- **MCP URL for Bot Station:** `<tunnel>/mcp`, for example `https://example.trycloudflare.com/mcp`. Paste it into the bot's MCP server field.
+- **Dashboard:** http://localhost:8765/dashboard
+- **Prompt:** append the text in `prompt-addition.md` to the bot's system prompt.
+
+Flags:
+
+- `--seed` loads the sample sessions from `../teacher-report/sample_reports.jsonl` (3 children, show-and-tell), stamped with today's time. It skips samples that are already loaded.
+- `--reset` deletes `data/reports.jsonl` first. For a clean demo start: `python server.py --reset --seed`, or `--reset` alone for an empty dashboard.
+
+## Test
+
+With the server running:
+
 ```bash
-ngrok http 8765
+source .venv/bin/activate && python test_client.py
 ```
 
-1. Copy the public URL and add `/mcp` to the end, e.g. `https://example.trycloudflare.com/mcp`.
-2. Paste it into the bot's **MCP server** field in Bot Station and save.
-3. Append the lines in `prompt-addition.md` to the system prompt.
-4. Talk to the bot in Preview, then check that `data/turns.jsonl` grows.
+It calls `ping` and `save_report` through a real MCP client, then checks `/api/reports` and `/dashboard`. It adds reports for "Test Child" and "Student"; restart with `--reset` to clear them.
 
-Not yet tested against Bot Station itself: confirm with Agora staff that it supports the streamable-HTTP transport. If it only supports SSE, change the last line of `server.py` to `mcp.run(transport="sse")` and use the `/sse` path.
+## Notes
 
-`data/` is gitignored. Set `TURNS_FILE=/path/to/file.jsonl` to write somewhere else.
+- Not yet tested against Bot Station itself. If it only supports SSE, change the last line of `server.py` to `mcp.run(transport="sse")` and use the `/sse` path.
+- There is no login. Anyone with the tunnel URL can read the dashboard and add reports, so close the tunnel after the demo.
+- `pronunciation` mistakes are the agent's judgement from the transcript (for example "tree" for "three"). Speech-to-text often hides them, so expect this type to be under-reported.
+- `data/` is gitignored. Set `REPORTS_FILE=/path/to/file.jsonl` to write somewhere else.

@@ -21,10 +21,10 @@ flowchart TD
         station["Bot Station: bot config, pairing, conversation start"]
     end
 
-    subgraph stretch["Stretch: teacher insights (our code)"]
-        mcp["mcp-server, tool log_turn"]
-        data[("data/turns.jsonl")]
-        report["teacher-report: report.html"]
+    subgraph stretch["Teacher insights (our code, one process)"]
+        mcp["mcp-server, tool save_report"]
+        data[("data/reports.jsonl")]
+        report["Live teacher dashboard: /dashboard"]
     end
 
     child -->|speaks| mic
@@ -41,7 +41,7 @@ flowchart TD
     device <-->|"Device API (HTTPS): pair, start/stop"| station
     station -->|"starts agent, assigns channel"| agent
 
-    llm -.->|"MCP tool call: log_turn"| mcp
+    llm -.->|"MCP tool call at session end: save_report"| mcp
     mcp -.-> data
     data -.-> report
 ```
@@ -52,6 +52,6 @@ flowchart TD
 - An Agora Conversational AI agent in that channel turns speech into text (ASR), decides how to help using our coaching prompt (LLM), and speaks the reply (TTS).
 - The reply plays on the device speaker, and the latest transcript shows on the screen.
 - Bot Station holds the bot configuration. The device pairs with it through the Device API using a 6-digit code, and Bot Station starts the conversation. One device = one child = one agent.
-- Stretch (dotted lines): after each child turn the agent calls the MCP tool `log_turn`. Our small server appends the turn to `data/turns.jsonl`, and `teacher-report` turns that file into a one-page summary per child. No audio is stored anywhere.
+- Teacher insights (dotted lines): when the child finishes, the agent calls the MCP tool `save_report` once. Our server appends the report to `data/reports.jsonl`, and the same process serves a live dashboard at `/dashboard` that refreshes every 3 seconds. The agent reaches the server through a public tunnel. No audio is stored anywhere.
 
-Our code: the bot configuration and prompt (`bot/`), the MCP server (`mcp-server/`) and the report (`teacher-report/`). The firmware is used unmodified.
+Our code: the bot configuration and prompt (`bot/`), the MCP server with its dashboard (`mcp-server/`) and the sample data (`teacher-report/`). The firmware is used unmodified.

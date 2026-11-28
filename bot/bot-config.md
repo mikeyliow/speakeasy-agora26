@@ -10,7 +10,7 @@
 | Welcome message | Hi friend! Let's play shop. I'm the shopkeeper. What would you like to buy? |
 | Filler words | Hmm… · Okay… · Let me see… |
 | System prompt | `system-prompt.md` |
-| MCP server | empty by default. Stretch: the public tunnel URL ending in `/mcp` (see `../mcp-server/README.md`), plus the lines in `../mcp-server/prompt-addition.md` |
+| MCP server | empty by default. For the dashboard: the public tunnel URL ending in `/mcp` (see `../mcp-server/README.md`), plus the lines in `../mcp-server/prompt-addition.md` |
 
 Test in **Preview** with these lines:
 - "I want two apple." → should repeat back "two apples" warmly.

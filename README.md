@@ -16,7 +16,7 @@ Physical AI Hackathon Malaysia 2026 (Agora × Espressif) · **Track: Social Impa
 - **Role-play.** The class plays a scene such as a pretend shop. The device is the friendly shopkeeper, "Kawan".
 - **Hesitation support.** When a child says "um" or goes quiet, it offers one starter phrase: "You can say: I would like…"
 - **Gentle correction.** It never says "wrong". It repeats the sentence back correctly: "I want two apple" → "Oh, you want two apples!"
-- **Teacher insights.** Each turn is logged as text, and a one-page report shows who spoke, who hesitated and what to practise next.
+- **Teacher insights.** When a child finishes, the coach saves a short text report. A live dashboard shows each child's mistakes, hesitations and words practised.
 
 Replies are 12 words or fewer and always hand the turn back, so children keep talking to each other, not to a screen.
 
@@ -49,10 +49,10 @@ flowchart TD
         station["Bot Station: bot config, pairing, conversation start"]
     end
 
-    subgraph stretch["Stretch: teacher insights (our code)"]
-        mcp["mcp-server, tool log_turn"]
-        data[("data/turns.jsonl")]
-        report["teacher-report: report.html"]
+    subgraph stretch["Teacher insights (our code, one process)"]
+        mcp["mcp-server, tool save_report"]
+        data[("data/reports.jsonl")]
+        report["Live teacher dashboard: /dashboard"]
     end
 
     child -->|speaks| mic
@@ -69,7 +69,7 @@ flowchart TD
     device <-->|"Device API (HTTPS): pair, start/stop"| station
     station -->|"starts agent, assigns channel"| agent
 
-    llm -.->|"MCP tool call: log_turn"| mcp
+    llm -.->|"MCP tool call at session end: save_report"| mcp
     mcp -.-> data
     data -.-> report
 ```
@@ -78,7 +78,7 @@ flowchart TD
 2. An Agora Conversational AI agent hears it, decides how to help using our coaching prompt, and speaks back.
 3. The reply plays on the device speaker and the transcript shows on its screen.
 4. Bot Station holds the bot configuration, pairs devices with a 6-digit code and starts each conversation.
-5. Stretch: the agent logs each turn through an MCP tool, and a script builds the teacher report.
+5. When the child finishes, the agent saves a report through an MCP tool, and it appears on the live teacher dashboard.
 
 More detail and a PNG of the diagram: [docs/architecture.md](docs/architecture.md)
 
@@ -91,7 +91,7 @@ More detail and a PNG of the diagram: [docs/architecture.md](docs/architecture.m
 | RTC (via WHIP on ESP32-S31) | Low-latency two-way audio between each child's device and their agent |
 | Bot Station (Agent Studio) | No-code bot configuration, voice selection, device pairing, one bot for many devices (a whole class) |
 | Echo cancellation / noise suppression | Each device hears its own child in a noisy classroom |
-| MCP tools (stretch) | The agent logs each turn for per-child speech progress |
+| MCP tools | The agent saves each child's session report to our server, which feeds the teacher dashboard |
 
 Agora Conversational AI is the product, not an add-on: every child gets a private, real-time speaking coach on hardware a 5-year-old can hold. See [docs/agora-usage.md](docs/agora-usage.md).
 
@@ -119,29 +119,31 @@ The coaching behaviour lives in the [bot/](bot/) folder:
 - [bot/system-prompt-malay.md](bot/system-prompt-malay.md): the same rules in Malay
 - [bot/scenes.md](bot/scenes.md): three more scenes (clinic, asking directions, ordering food) with target phrases
 
-## Teacher report
+## Teacher dashboard
 
-![Teacher report built from the sample data](docs/teacher-report.png)
+![Teacher dashboard with the sample data](docs/teacher-dashboard.png)
 
-*The report built from the sample data in this repo.*
+*The dashboard showing the sample data in this repo.*
 
-One card per child: turns spoken, words per sentence, hesitations, "said → corrected" examples, target phrases used, and one "Practise next" line.
+- **Header:** sessions today, mistakes by type (grammar, wrong word, pronunciation) and hesitations.
+- **One card per child:** the latest session summary, mistakes as "said → correct" chips coloured by type, hesitations with the suggestion given, and words practised.
+- **Session feed:** newest first. The page refreshes every 3 seconds, so a report appears moments after a child finishes.
 
 ```bash
-python3 teacher-report/report.py
+cd mcp-server && python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python server.py --seed
 ```
 
-Then open `teacher-report/report.html`. It uses the live log if there is one and the sample data if not. Details: [teacher-report/README.md](teacher-report/README.md)
+Then open http://localhost:8765/dashboard. `--seed` loads the sample sessions.
 
-The log comes from a small MCP server with one tool, `log_turn`, which the agent calls after each child turn: [mcp-server/README.md](mcp-server/README.md). The server is tested locally with an MCP client. Connecting it to Bot Station is a stretch step.
+The same process is the MCP server: the agent calls its `save_report` tool once per session. Details and the Bot Station hookup: [mcp-server/README.md](mcp-server/README.md). The server and dashboard are tested locally with an MCP client; the link from Bot Station needs a public tunnel.
 
 ## Limitations and roadmap
 
-- **No pronunciation scoring yet.** Speech-to-text turns unclear speech into clean words, so it hides pronunciation errors. Today we coach words and grammar. Next: sound-level analysis of the audio.
+- **No pronunciation scoring yet.** Speech-to-text turns unclear speech into clean words, so it hides most pronunciation errors. Today we coach words and grammar, and flag a pronunciation slip only when it shows in the transcript ("tree" for "three"). Next: sound-level analysis of the audio.
 - **Languages.** English today. A Malay prompt is ready to test; Mandarin is next.
 - **Custom device screens.** The screen shows the standard bulb and transcript. Next: pictures of the scene, stars and progress.
 - **Motion and vibration.** The device's motion sensor and motor are not used yet. Next: shake to start, a buzz as praise.
-- **Live classroom dashboard.** The report is built after class. Next: a live view for the teacher.
+- **Dashboard is local.** It runs on the teacher's laptop with no login. Next: hosted, with accounts and progress over weeks.
 
 ## Privacy
 

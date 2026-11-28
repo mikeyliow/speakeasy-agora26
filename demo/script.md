@@ -25,9 +25,9 @@ Kawan's lines below are what we expect. The wording can vary a little; the behav
 | 1:12 | Kawan | (stops, then) "It is one ringgit, please." |
 | 1:16 | Child | "Thank you!" |
 | 1:18 | Kawan | "You're welcome! Bye bye, friend!" |
-| 1:22 | Narrator | "After class, the teacher sees who spoke, who hesitated, and what to practise next." |
+| 1:22 | Narrator | "The moment a child finishes, the teacher's dashboard shows what they said, where they got stuck, and what to practise." |
 | 1:32 | Narrator | "It runs on Agora Conversational AI. The device streams the child's voice over Agora RTC. The agent listens, coaches and answers in about a second. Bot Station pairs one bot to a whole class of devices." |
-| 1:47 | Narrator | "No audio is stored. Next: pronunciation scoring, Malay and Mandarin, and a live classroom dashboard." |
+| 1:47 | Narrator | "No audio is stored. Next: pronunciation scoring, Malay and Mandarin, and progress over weeks." |
 | 1:55 | Narrator | "Kawan Cakap. Every child heard." |
 | 2:00 | | End |
 
@@ -40,7 +40,7 @@ Kawan's lines below are what we expect. The wording can vary a little; the behav
 | 3 | 0:24–0:41 | Over-the-shoulder: child presses the AI button and speaks. Bulb turns green (listening), then orange (speaking). Caption: "two apple → two apples". |
 | 4 | 0:41–1:03 | Same framing, hesitation beat. Caption: "One starter phrase". |
 | 5 | 1:03–1:22 | Interruption beat. Caption: "Stops when the child talks". Then tap the bulb to show the transcript on the device screen (2 seconds). |
-| 6 | 1:22–1:32 | Screen recording: scroll `teacher-report/report.html`, pause on one child's "Practise next". |
+| 6 | 1:22–1:32 | Screen recording: the live dashboard (http://localhost:8765/dashboard), pause on one child's card. Best take: the report appearing right after the child says "That's all". |
 | 7 | 1:32–1:47 | Architecture diagram (`docs/architecture.png`), highlight Agora RTC and the Conversational AI agent. |
 | 8 | 1:47–2:00 | Device close-up, then end card: name, team, "Track: Social Impact", "Built on Agora Conversational AI + ESP-Mosaico". |
 

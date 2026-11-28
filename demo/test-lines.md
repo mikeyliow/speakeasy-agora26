@@ -17,4 +17,4 @@ Say each line in Preview (and again on the device). A line passes if the coach d
 
 If a line fails, fix the system prompt in Bot Station (`../bot/system-prompt.md`) and run all ten again.
 
-With the MCP server connected (`../mcp-server/`), also check that each line adds one row to `mcp-server/data/turns.jsonl` and that the coach never mentions logging.
+With the MCP server connected (`../mcp-server/`), finish the session (for example "That's all") and check that one report appears on http://localhost:8765/dashboard and that the coach never mentions saving it.

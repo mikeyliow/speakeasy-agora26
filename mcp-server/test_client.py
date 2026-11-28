@@ -1,48 +1,78 @@
-"""Calls log_turn on the running server with the MCP SDK client and checks the line was written.
+"""End-to-end check against a running server.py.
 
-Usage:  python test_client.py [url]      (default http://localhost:8765/mcp)
-Start server.py first. Writes one row with child_id "test-child".
+Calls ping and save_report with the MCP SDK client, then checks that
+GET /api/reports contains the new report and GET /dashboard serves the page.
+
+Usage:  python test_client.py [base_url]      (default http://localhost:8765)
+Writes one report with child_name "Test Child". Clear it with: python server.py --reset
 """
 
 import asyncio
 import json
-import os
 import sys
+import urllib.request
 import uuid
-from pathlib import Path
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/mcp"
-DATA_FILE = Path(os.environ.get("TURNS_FILE", Path(__file__).parent / "data" / "turns.jsonl"))
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765").rstrip("/")
+
+
+def get(path: str) -> str:
+    with urllib.request.urlopen(BASE + path, timeout=10) as res:
+        assert res.status == 200, f"{path} returned {res.status}"
+        return res.read().decode("utf-8")
 
 
 async def main() -> int:
-    marker = f"I want two apple ({uuid.uuid4().hex[:8]})"
-    async with streamablehttp_client(URL) as (read, write, _):
+    marker = f"Test session {uuid.uuid4().hex[:8]}"
+    async with streamablehttp_client(BASE + "/mcp") as (read, write, _):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            tools = [t.name for t in (await session.list_tools()).tools]
+            tools = sorted(t.name for t in (await session.list_tools()).tools)
             print("tools:", tools)
-            assert tools == ["log_turn"], f"expected exactly one tool, got {tools}"
+            assert tools == ["ping", "save_report"], tools
+
+            pong = await session.call_tool("ping", {})
+            print("ping:", pong.content[0].text)
+            assert pong.content[0].text == "ok"
+
             result = await session.call_tool(
-                "log_turn",
+                "save_report",
                 {
-                    "child_id": "test-child",
-                    "child_said": marker,
-                    "corrected_to": "I want two apples",
-                    "hesitation": False,
-                    "target_phrase_used": None,
+                    "child_name": "Test Child",
+                    "topic": "What did you do on the weekend?",
+                    "sentences_spoken": 4,
+                    "hesitations": [{"said": "Um... I...", "suggestion": "You can say: I went to..."}],
+                    "mistakes": [
+                        {"type": "grammar", "said": "I goed", "correct": "I went"},
+                        {"type": "pronunciation", "said": "tree monkeys", "correct": "three monkeys"},
+                    ],
+                    "practised": ["I went", "three"],
+                    "summary": marker,
                 },
             )
-            text = result.content[0].text
-            print("result:", text)
-            assert not result.isError and text == "ok"
+            print("save_report:", result.content[0].text)
+            assert not result.isError and result.content[0].text == "saved"
 
-    last = json.loads(DATA_FILE.read_text(encoding="utf-8").strip().splitlines()[-1])
-    print("last line:", last)
-    assert last["child_said"] == marker and last["child_id"] == "test-child" and last["ts"]
+            # Every argument has a default, so a sparse call must also work.
+            sparse = await session.call_tool("save_report", {"topic": "sparse call", "summary": marker})
+            assert not sparse.isError and sparse.content[0].text == "saved"
+
+    reports = json.loads(get("/api/reports"))
+    mine = [r for r in reports if r.get("summary") == marker]
+    assert len(mine) == 2, f"expected 2 new reports, found {len(mine)}"
+    full = mine[0]
+    print("api row:", json.dumps(full, ensure_ascii=False))
+    assert full["child_name"] == "Test Child" and full["ts"] and full["session_id"]
+    assert len(full["mistakes"]) == 2 and full["hesitations"][0]["suggestion"]
+    assert mine[1]["child_name"] == "Student" and mine[1]["mistakes"] == []
+
+    page = get("/dashboard")
+    assert "Teacher dashboard" in page and "/api/reports" in page
+    assert "http://" not in page and "https://" not in page, "dashboard must not load external assets"
+    print("dashboard: %d bytes, no external assets" % len(page))
     print("PASS")
     return 0
 
