@@ -9,4 +9,4 @@ Fill it in like this: child_name (the child's name, or "Student"), topic, senten
 
 The first paragraph is the required rule. The second helps the agent fill in the fields; drop it if the bot already does this well.
 
-The report is saved when the child signals they are finished (for example "That's all"), so make sure the main prompt has a clear ending step.
+This lines up with STEP 3 (REPORT) in `../bot/system-prompt.md`: the agent speaks the report to the child and saves the same facts for the teacher.

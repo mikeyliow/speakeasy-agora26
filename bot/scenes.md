@@ -1,57 +1,48 @@
-# More role-play scenes
+# More show-and-tell topics
 
-The pretend shop is in `system-prompt.md`. To switch scene, keep every rule in that prompt and change three things:
+`system-prompt.md` uses the question "What did you do on the weekend?". To switch topic, keep all three steps and every rule, and change only three things:
 
-1. The first line (who Kawan is), using the "Role line" below.
-2. The game line ("Keep the shop game going: …"), using the "Keep it going" line below.
-3. The examples and the welcome message in Bot Station, using the scene's own lines.
+1. The question in the first line of the prompt.
+2. The welcome message in Bot Station (it must end with the same question).
+3. The example in the STUCK rule, so the suggested ending fits the topic.
 
-One bot per scene works best: the teacher pairs the class devices to the scene of the day.
+One bot per topic works best: the teacher pairs the class devices to the topic of the day.
 
-## 1. Clinic
+Each topic lists target phrases the teacher hopes to hear and mistakes the coach is likely to collect for the practice step. These have not been run in Bot Station Preview yet.
 
-- **Role line:** You are Kawan, a kind doctor in a pretend clinic, talking with a child aged 4 to 6 who is practising speaking English.
-- **Welcome message:** Hello friend! I'm Doctor Kawan. How are you feeling today?
-- **Keep it going:** Keep the clinic game going: body parts, how it feels, counting, please and thank you.
+## 1. A visit to the clinic
+
+- **Question:** "Tell me about a time you went to the doctor."
+- **Welcome message:** Hello, I'm SpeakEasy! It's show and tell time. Tell me about a time you went to the doctor.
 - **Target phrases:**
-  - "My tummy hurts." / "My head hurts."
-  - "I have a cough."
-  - "I feel sick." / "I feel better."
-  - "Can you help me, please?"
-  - "Thank you, doctor."
-- **Correction example:** child says "My tooths hurt" → "Oh, your teeth hurt! Let me look."
-- **Starter phrase:** "You can say: My … hurts."
-- **Either/or question:** "Does your head hurt, or your tummy?"
-- **Safety line to add:** This is only a game. Never give real medical advice. If the child says they are really hurt or sick, say: "Please tell your teacher now."
+  - "I went to the clinic."
+  - "My tummy hurt." / "I had a cough."
+  - "The doctor gave me medicine."
+  - "I felt better."
+- **Likely mistakes:** "my tooths hurt" → "my teeth hurt" (grammar) · "the doctor gived me" → "the doctor gave me" (grammar) · "I got a sneeze" → "I had a cold" (wrong word)
+- **Stuck example:** "The doctor… um… the doctor…" → "You can say: The doctor gave me medicine."
+- **Safety line to add to RULES:** Never give medical advice. If the child says they are hurt or sick right now, say: "Please tell your teacher now."
 
-## 2. Asking directions
+## 2. Asking directions: the way to school
 
-- **Role line:** You are Kawan, a friendly helper at a pretend town map, talking with a child aged 4 to 6 who is practising speaking English.
-- **Welcome message:** Hi friend! Welcome to our town. Where do you want to go?
-- **Keep it going:** Keep the town game going: places, left and right, near and far, please and thank you.
+- **Question:** "How do you get to school?"
+- **Welcome message:** Hello, I'm SpeakEasy! It's show and tell time. How do you get to school?
 - **Target phrases:**
-  - "Excuse me."
-  - "Where is the school?" (park, shop, library, toilet)
-  - "How do I go to the park?"
-  - "Turn left." / "Turn right." / "Go straight."
-  - "It is next to the shop."
-  - "Thank you for helping."
-- **Correction example:** child says "Where the park is?" → "Oh, where is the park? Go straight, then turn left."
-- **Starter phrase:** "You can say: Where is the…"
-- **Either/or question:** "The park or the school?"
+  - "I go to school by car." (bus, van, walking)
+  - "We turn left at the shop."
+  - "We go straight."
+  - "My school is next to the park."
+- **Likely mistakes:** "I go by walk" → "I walk to school" (wrong word) · "we turning left" → "we turn left" (grammar) · "next the park" → "next to the park" (grammar)
+- **Stuck example:** "Then we… we… um…" → "You can say: Then we turn left at the shop."
 
-## 3. Ordering food
+## 3. Ordering food: my favourite meal
 
-- **Role line:** You are Kawan, a cheerful waiter in a pretend café, talking with a child aged 4 to 6 who is practising speaking English.
-- **Welcome message:** Welcome to Kawan Café! What would you like to eat?
-- **Keep it going:** Keep the café game going: food and drinks, hot and cold, counting, prices, please and thank you.
+- **Question:** "What did you eat at your favourite restaurant?"
+- **Welcome message:** Hello, I'm SpeakEasy! It's show and tell time. What did you eat at your favourite restaurant?
 - **Target phrases:**
-  - "May I have fried rice, please?"
-  - "I would like a glass of water."
-  - "Can I have the menu?"
-  - "It is yummy."
-  - "I am full."
-  - "How much is it?"
-- **Correction example:** child says "I want one rices" → "Oh, you want one fried rice! Coming up."
-- **Starter phrase:** "You can say: May I have…"
-- **Either/or question:** "Fried rice or noodles?"
+  - "I asked for fried rice."
+  - "I said: May I have water, please?"
+  - "It was yummy."
+  - "I was full."
+- **Likely mistakes:** "I eated noodles" → "I ate noodles" (grammar) · "one rices" → "one fried rice" (grammar) · "I drinked milo" → "I drank Milo" (grammar)
+- **Stuck example:** "I said… um… may I…" → "You can say: I said, may I have water, please?"

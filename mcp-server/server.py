@@ -1,4 +1,4 @@
-"""Kawan Cakap teacher dashboard: one process, one file.
+"""SpeakEasy teacher dashboard: one process, one file.
 
 - MCP (streamable HTTP) at /mcp with two tools: save_report and ping.
 - GET /dashboard     live teacher dashboard (self-contained HTML, refreshes every 3 s)
@@ -30,7 +30,7 @@ _lock = threading.Lock()
 
 # host 0.0.0.0 so a tunnel (cloudflared / ngrok) can forward to it.
 # stateless + JSON responses: the simplest shape for any MCP client to call.
-mcp = FastMCP("kawan-cakap", host="0.0.0.0", port=8765, stateless_http=True, json_response=True)
+mcp = FastMCP("speakeasy", host="0.0.0.0", port=8765, stateless_http=True, json_response=True)
 
 
 class Hesitation(BaseModel):
@@ -141,7 +141,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kawan Cakap: teacher dashboard</title>
+<title>SpeakEasy: teacher dashboard</title>
 <style>
 :root{--bg:#fff8ef;--card:#fff;--ink:#26242e;--muted:#6a6675;--line:#efe2cf;--accent:#ff8a3d;
 --g-bg:#e6f0ff;--g-ink:#12408a;--w-bg:#fff0d6;--w-ink:#7a4a00;--p-bg:#f3e8ff;--p-ink:#5a2a9c;
@@ -198,7 +198,7 @@ h4{margin:16px 0 8px;font-size:.85rem;letter-spacing:.06em;text-transform:upperc
 <body>
 <main>
 <header>
-  <h1>Kawan Cakap · Teacher dashboard</h1>
+  <h1>SpeakEasy · Teacher dashboard</h1>
   <div class="live" id="live"><span class="dot"></span><span id="livetext">Connecting…</span></div>
 </header>
 <section class="stats" id="stats"></section>

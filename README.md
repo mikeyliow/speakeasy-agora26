@@ -1,6 +1,6 @@
-# Kawan Cakap: a speaking coach in every child's hand
+# SpeakEasy: a speaking coach in every child's hand
 
-**One line:** every child aged 4–6 holds their own AI coach during class role-play; it helps when they get stuck and gently fixes mistakes, so every child is heard.
+**One line:** every child aged 4–6 holds their own AI coach during show-and-tell; it listens to their story, helps when they get stuck and practises their mistakes with them, so every child is heard.
 
 Physical AI Hackathon Malaysia 2026 (Agora × Espressif) · **Track: Social Impact**
 
@@ -13,12 +13,12 @@ Physical AI Hackathon Malaysia 2026 (Agora × Espressif) · **Track: Social Impa
 ## Solution
 
 - **One device per child.** A palm-size ESP-Mosaico that listens only to its own child.
-- **Role-play.** The class plays a scene such as a pretend shop. The device is the friendly shopkeeper, "Kawan".
-- **Hesitation support.** When a child says "um" or goes quiet, it offers one starter phrase: "You can say: I would like…"
-- **Gentle correction.** It never says "wrong". It repeats the sentence back correctly: "I want two apple" → "Oh, you want two apples!"
+- **Show-and-tell.** Each child tells their device a short story: "What did you do on the weekend?" It listens first and does not interrupt to correct.
+- **Hesitation support.** When a child says "um" or stops mid-sentence, it finishes the sentence with them: "You can say: And then we ate ice cream."
+- **Gentle correction.** It never says "wrong". After the story it practises each mistake once: "We say: I went to the zoo. Your turn!" Then it tells the child their own short report.
 - **Teacher insights.** When a child finishes, the coach saves a short text report. A live dashboard shows each child's mistakes, hesitations and words practised.
 
-Replies are 12 words or fewer and always hand the turn back, so children keep talking to each other, not to a screen.
+Replies are 15 words or fewer, apart from the closing report, so the child does most of the talking.
 
 ## Demo
 
@@ -75,7 +75,7 @@ flowchart TD
 ```
 
 1. The child presses the AI button and speaks. The device cleans the audio and streams it to an Agora RTC channel.
-2. An Agora Conversational AI agent hears it, decides how to help using our coaching prompt, and speaks back.
+2. An Agora Conversational AI agent hears it, follows our coaching prompt (listen, help when stuck, practise, report), and speaks back.
 3. The reply plays on the device speaker and the transcript shows on its screen.
 4. Bot Station holds the bot configuration, pairs devices with a 6-digit code and starts each conversation.
 5. When the child finishes, the agent saves a report through an MCP tool, and it appears on the live teacher dashboard.
@@ -115,9 +115,9 @@ Full steps: [docs/setup.md](docs/setup.md) · Flashing: [docs/flash.md](docs/fla
 The coaching behaviour lives in the [bot/](bot/) folder:
 
 - [bot/bot-config.md](bot/bot-config.md): Bot Station fields (persona, voice, welcome message, filler words)
-- [bot/system-prompt.md](bot/system-prompt.md): the coaching prompt (English, pretend shop)
-- [bot/system-prompt-malay.md](bot/system-prompt-malay.md): the same rules in Malay
-- [bot/scenes.md](bot/scenes.md): three more scenes (clinic, asking directions, ordering food) with target phrases
+- [bot/system-prompt.md](bot/system-prompt.md): the coaching prompt (English, show-and-tell in three steps: story, practise, report)
+- [bot/system-prompt-malay.md](bot/system-prompt-malay.md): the same three steps in Malay
+- [bot/scenes.md](bot/scenes.md): three more topics (clinic visit, the way to school, ordering food) with target phrases
 
 ## Teacher dashboard
 
@@ -139,7 +139,7 @@ The same process is the MCP server: the agent calls its `save_report` tool once 
 
 ## Limitations and roadmap
 
-- **No pronunciation scoring yet.** Speech-to-text turns unclear speech into clean words, so it hides most pronunciation errors. Today we coach words and grammar, and flag a pronunciation slip only when it shows in the transcript ("tree" for "three"). Next: sound-level analysis of the audio.
+- **No pronunciation scoring yet.** Speech-to-text turns unclear speech into clean words, so it hides most pronunciation errors. Today we coach words and grammar, and practise a pronunciation slip only when it shows in the transcript ("tree" for "three"). Next: sound-level analysis of the audio.
 - **Languages.** English today. A Malay prompt is ready to test; Mandarin is next.
 - **Custom device screens.** The screen shows the standard bulb and transcript. Next: pictures of the scene, stars and progress.
 - **Motion and vibration.** The device's motion sensor and motor are not used yet. Next: shake to start, a buzz as praise.

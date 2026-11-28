@@ -1,53 +1,55 @@
 # Demo script (video, 2:00 maximum)
 
-Cast: **Narrator** (voice-over), **Child** (teammate playing a 5-year-old), **Kawan** (the device).
-Kawan's lines below are what we expect. The wording can vary a little; the behaviour must not. Rehearse with `test-lines.md` first and re-record a take if Kawan misses a correction.
+Cast: **Narrator** (voice-over), **Child** (teammate playing a 5-year-old), **SpeakEasy** (the device).
+SpeakEasy's lines follow `bot/system-prompt.md`. Most are fixed phrases, so they should match closely. Rehearse with `test-lines.md` first and re-record a take if SpeakEasy corrects during the story or skips a mistake in the practice.
 
 ## Script
 
 | Time | Who | Line / action |
 |---|---|---|
 | 0:00 | Narrator | "Ages four to six are the window for speech. But one teacher can't listen to thirty children at once." |
-| 0:10 | Narrator | "So we gave every child their own speaking coach. This is Kawan Cakap." |
-| 0:18 | Narrator | "Today the class is playing shop. Each child holds a device and talks." |
-| 0:24 | Child | (presses the orange AI button) |
-| 0:26 | Kawan | "Hi friend! Let's play shop. I'm the shopkeeper. What would you like to buy?" |
-| 0:33 | Child | "I want two apple." |
-| 0:36 | Kawan | "Oh, you want two apples! Here you go." |
-| 0:41 | Narrator | "No 'wrong'. It just says the sentence back the right way." |
-| 0:46 | Child | "Um… I… um…" |
-| 0:50 | Kawan | "You can say: I would like…" |
-| 0:54 | Child | "I would like a banana, please." |
-| 0:58 | Kawan | "Great talking! One banana for you. Anything else?" |
-| 1:03 | Narrator | "When a child gets stuck, it offers one starter phrase, then waits." |
-| 1:08 | Kawan | (starts a longer reply) "That is one ringgit. Do you want…" |
-| 1:10 | Child | (interrupts) "How much is it?" |
-| 1:12 | Kawan | (stops, then) "It is one ringgit, please." |
-| 1:16 | Child | "Thank you!" |
-| 1:18 | Kawan | "You're welcome! Bye bye, friend!" |
-| 1:22 | Narrator | "The moment a child finishes, the teacher's dashboard shows what they said, where they got stuck, and what to practise." |
-| 1:32 | Narrator | "It runs on Agora Conversational AI. The device streams the child's voice over Agora RTC. The agent listens, coaches and answers in about a second. Bot Station pairs one bot to a whole class of devices." |
-| 1:47 | Narrator | "No audio is stored. Next: pronunciation scoring, Malay and Mandarin, and progress over weeks." |
-| 1:55 | Narrator | "Kawan Cakap. Every child heard." |
+| 0:09 | Narrator | "So every child gets their own speaking coach. This is SpeakEasy." |
+| 0:15 | Child | (presses the orange AI button) |
+| 0:17 | SpeakEasy | "Hello, I'm SpeakEasy! It's show and tell time. What did you do on the weekend?" |
+| 0:23 | Child | "I goed to the zoo." |
+| 0:26 | SpeakEasy | "Wow! What happened next?" |
+| 0:29 | Child | "I saw tree monkeys." |
+| 0:32 | SpeakEasy | "Cool! And then?" |
+| 0:35 | Child | "And then… um… we… we…" |
+| 0:39 | SpeakEasy | "You can say: And then we ate ice cream." |
+| 0:43 | Child | "And then we ate ice cream." |
+| 0:46 | SpeakEasy | "Great story! Let's practise. We say: I went to the zoo. Your turn!" |
+| 0:52 | Child | "I went to the zoo." |
+| 0:55 | SpeakEasy | "Well done! Three. Th-ree. Your turn!" |
+| 1:00 | Child | "Three." |
+| 1:02 | SpeakEasy | "Well done! All done! Here is your report. You told three sentences. You got stuck one time, and you finished it. We fixed: goed to went, tree to three. Keep practising: went, three. Great speaking today!" |
+| 1:18 | Narrator | "It listens first, helps only when the child is stuck, and practises the mistakes at the end." |
+| 1:25 | Narrator | "The moment the child finishes, the report lands on the teacher's dashboard." |
+| 1:33 | Narrator | "It runs on Agora Conversational AI. The device streams the child's voice over Agora RTC, and the agent answers in about a second. Bot Station pairs one bot to a whole class of devices." |
+| 1:46 | Narrator | "No audio is stored. Next: pronunciation scoring, Malay and Mandarin, and progress over weeks." |
+| 1:55 | Narrator | "SpeakEasy. Every child heard." |
 | 2:00 | | End |
 
 ## Shot list
 
 | # | Time | Shot |
 |---|---|---|
-| 1 | 0:00–0:10 | Title card with the problem line (or a classroom photo). |
-| 2 | 0:10–0:24 | Close-up: device in a hand, bulb on screen. Then a wide shot of the pretend shop with toy fruit. |
-| 3 | 0:24–0:41 | Over-the-shoulder: child presses the AI button and speaks. Bulb turns green (listening), then orange (speaking). Caption: "two apple → two apples". |
-| 4 | 0:41–1:03 | Same framing, hesitation beat. Caption: "One starter phrase". |
-| 5 | 1:03–1:22 | Interruption beat. Caption: "Stops when the child talks". Then tap the bulb to show the transcript on the device screen (2 seconds). |
-| 6 | 1:22–1:32 | Screen recording: the live dashboard (http://localhost:8765/dashboard), pause on one child's card. Best take: the report appearing right after the child says "That's all". |
-| 7 | 1:32–1:47 | Architecture diagram (`docs/architecture.png`), highlight Agora RTC and the Conversational AI agent. |
-| 8 | 1:47–2:00 | Device close-up, then end card: name, team, "Track: Social Impact", "Built on Agora Conversational AI + ESP-Mosaico". |
+| 1 | 0:00–0:09 | Title card with the problem line (or a classroom photo). |
+| 2 | 0:09–0:15 | Close-up: device in a hand, bulb on screen. |
+| 3 | 0:15–0:35 | Over-the-shoulder: child presses the AI button and tells the story. Bulb turns green (listening), then orange (speaking). Caption: "Listens first. No interrupting." |
+| 4 | 0:35–0:46 | Same framing, the stuck moment. Caption: "Stuck? It finishes the sentence with them." |
+| 5 | 0:46–1:02 | Practice. Captions: "goed → went", then "tree → three". |
+| 6 | 1:02–1:25 | The spoken report. Halfway through, tap the bulb to show the transcript on the device screen. |
+| 7 | 1:25–1:33 | Screen recording: the live dashboard (http://localhost:8765/dashboard) with the new report appearing on the child's card. |
+| 8 | 1:33–1:46 | Architecture diagram (`docs/architecture.png`), highlight Agora RTC and the Conversational AI agent. |
+| 9 | 1:46–2:00 | Device close-up, then end card: SpeakEasy, team, "Track: Social Impact", "Built on Agora Conversational AI + ESP-Mosaico". |
 
 ## Recording notes
 
 - Record the device audio close up. Keep the room quiet; the device speaker is small.
 - Hold the device 15–20 cm from the mouth and speak a little slowly, like a child would.
-- Film shots 3–5 in one take so the latency is real. Do not cut between a line and its reply.
-- To trigger the interruption, ask "How much is it?" as soon as Kawan starts a second sentence.
+- Film shots 3–6 in one take so the latency is real. Do not cut between a line and its reply.
+- Say "tree" clearly. Speech-to-text may still write "three", and then SpeakEasy has nothing to practise for it. If that happens twice, swap the line for "we eat ice cream" (the fix becomes "we ate").
+- Pause for a full second after "we… we…" so SpeakEasy steps in.
+- For shot 7, start `python server.py --reset` before recording so the dashboard shows only the demo session. If the Bot Station link is not working, use `--seed` and say the data is a sample.
 - Backup: if the venue Wi-Fi is bad, record the scene in Bot Station Preview on a laptop and say so in the caption.

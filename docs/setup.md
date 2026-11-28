@@ -15,7 +15,7 @@
 1. Portal: **https://botstation.agora.io** — matches the firmware's Device API (`https://botstation.agora.io/api`), the overseas/English default in every Agora device repo (agora-esp32-devkit, agent-studio-device-firmware, mosaico-BotStation). No repo references the sg3 domain.
 2. Sign in with the Agora account → Create Bot → select the Agora project above.
 3. Paste config from `../bot/bot-config.md` and `../bot/system-prompt.md`. Save.
-4. **Preview** in the browser and test the shop scene. Fix the prompt here before touching hardware.
+4. **Preview** in the browser and test the show-and-tell flow (`../demo/test-lines.md`). Fix the prompt here before touching hardware.
 
 ## D. Firmware config — `../mosaico-BotStation/sdkconfig.local`
 Already created with App ID, Certificate, Device API URL, WHIP URL, hardware model. Optional: `CONFIG_MYBOT_WIFI_SSID` / `CONFIG_MYBOT_WIFI_PASSWORD` (2.4 GHz or phone hotspot; no captive-portal Wi-Fi).
