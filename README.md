@@ -127,7 +127,10 @@ The coaching behaviour lives in the [bot/](bot/) folder:
 
 - **Where the class is struggling:** four totals (pronunciation, grammar, wrong words, hesitation), with the biggest one marked.
 - **Students:** one row per child with their main struggle and two examples, such as "tree monkeys → three monkeys". A child with no issues shows "Doing well".
+- **Conversation history:** click a student to read each of their conversations, with mistakes underlined, the moments they got stuck, and the words practised.
 - The page refreshes every 3 seconds, so a report appears moments after a child finishes.
+
+![One student's conversation history](docs/student-detail.png)
 
 ```bash
 cd mcp-server && python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python server.py --seed
@@ -148,7 +151,7 @@ The same process is the MCP server: the agent calls its `save_report` tool once 
 ## Privacy
 
 - No audio is recorded or stored.
-- Only text transcripts are kept, per child, and in production only with parental consent.
+- Only text transcripts are kept, per child, and in production only with parental consent. The demo dashboard has no login, so it is for local use only.
 - Designed with Malaysia's Personal Data Protection Act (PDPA) in mind.
 
 ## Team

@@ -5,12 +5,14 @@ One file, one process (`server.py`), on port 8765:
 | Path | What it is |
 |---|---|
 | `/mcp` | MCP endpoint (streamable HTTP) that the Bot Station agent calls |
-| `/dashboard` | Live teacher dashboard: where the class and each student are struggling. Refreshes every 3 seconds |
+| `/dashboard` | Live teacher dashboard: where the class and each student are struggling. Click a student to read their conversations. Refreshes every 3 seconds |
 | `/api/reports` | Every saved report, as a JSON array |
 
 When a child finishes a session, the agent calls `save_report` once. The server appends one line to `data/reports.jsonl`, and the dashboard shows it within 3 seconds. Text only: no audio, no database.
 
 ![Teacher dashboard with the sample data](../docs/teacher-dashboard.png)
+
+![One student's conversation history](../docs/student-detail.png)
 
 ## Tools
 
@@ -25,6 +27,7 @@ When a child finishes a session, the agent calls `save_report` once. The server 
 | `mistakes` | list of `{type, said, correct}` | `type` is `grammar`, `wrong_word` or `pronunciation` (anything else is saved as `grammar`) |
 | `practised` | list of strings | Words or phrases practised |
 | `summary` | string | One or two sentences for the teacher |
+| `transcript` | list of `{speaker, text}` | The whole conversation in order. `speaker` is `child` or `coach` |
 
 The server adds `ts` (timestamp) and a short `session_id` to each line.
 
@@ -67,6 +70,7 @@ It calls `ping` and `save_report` through a real MCP client, then checks `/api/r
 ## Notes
 
 - Not yet tested against Bot Station itself. If it only supports SSE, change the last line of `server.py` to `mcp.run(transport="sse")` and use the `/sse` path.
-- There is no login. Anyone with the tunnel URL can read the dashboard and add reports, so close the tunnel after the demo.
+- There is no login. Anyone with the tunnel URL can read the dashboard, including the children's conversation text, and add reports. Close the tunnel after the demo.
+- The conversation history is whatever the agent sends in `transcript`. It is the agent's own recollection of the session, so it can differ slightly from what was really said, and a session saved without it shows "No conversation saved".
 - `pronunciation` mistakes are the agent's judgement from the transcript (for example "tree" for "three"). Speech-to-text often hides them, so expect this type to be under-reported.
 - `data/` is gitignored. Set `REPORTS_FILE=/path/to/file.jsonl` to write somewhere else.

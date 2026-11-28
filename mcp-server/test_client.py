@@ -51,6 +51,11 @@ async def main() -> int:
                     ],
                     "practised": ["I went", "three"],
                     "summary": marker,
+                    "transcript": [
+                        {"speaker": "coach", "text": "What did you do on the weekend?"},
+                        {"speaker": "child", "text": "I goed to the zoo."},
+                        {"speaker": "user", "text": "I saw tree monkeys."},
+                    ],
                 },
             )
             print("save_report:", result.content[0].text)
@@ -67,7 +72,8 @@ async def main() -> int:
     print("api row:", json.dumps(full, ensure_ascii=False))
     assert full["child_name"] == "Test Child" and full["ts"] and full["session_id"]
     assert len(full["mistakes"]) == 2 and full["hesitations"][0]["suggestion"]
-    assert mine[1]["child_name"] == "Student" and mine[1]["mistakes"] == []
+    assert [t["speaker"] for t in full["transcript"]] == ["coach", "child", "child"], full["transcript"]
+    assert mine[1]["child_name"] == "Student" and mine[1]["mistakes"] == [] and mine[1]["transcript"] == []
 
     page = get("/dashboard")
     assert "for teachers" in page and "/api/reports" in page

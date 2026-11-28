@@ -1,7 +1,8 @@
 """SpeakEasy teacher dashboard: one process, one file.
 
 - MCP (streamable HTTP) at /mcp with two tools: save_report and ping.
-- GET /dashboard     live teacher dashboard (self-contained HTML, refreshes every 3 s)
+- GET /dashboard     live teacher dashboard (self-contained HTML, refreshes every 3 s);
+                     click a student to read their conversations
 - GET /api/reports   every saved report as a JSON array
 
 Each save_report call appends one JSON line to data/reports.jsonl. Text only, no audio.
@@ -20,12 +21,13 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 HERE = Path(__file__).parent
 DATA_FILE = Path(os.environ.get("REPORTS_FILE", HERE / "data" / "reports.jsonl"))
 SAMPLE_FILE = HERE.parent / "teacher-report" / "sample_reports.jsonl"
 MISTAKE_TYPES = ("grammar", "wrong_word", "pronunciation")
+CHILD_SPEAKERS = ("child", "user", "student", "kid")
 _lock = threading.Lock()
 
 # host 0.0.0.0 so a tunnel (cloudflared / ngrok) can forward to it.
@@ -46,6 +48,15 @@ class Mistake(BaseModel):
     )
     said: str = Field("", description="The child's words, e.g. 'I goed'")
     correct: str = Field("", description="The correct form, e.g. 'I went'")
+
+
+class Turn(BaseModel):
+    speaker: str = Field(
+        "child",
+        description="Who spoke: child or coach",
+        json_schema_extra={"enum": ["child", "coach"]},
+    )
+    text: str = Field("", description="What was said, word for word")
 
 
 def now_iso() -> str:
@@ -80,6 +91,7 @@ def save_report(
     mistakes: list[Mistake] = [],
     practised: list[str] = [],
     summary: str = "",
+    transcript: list[Turn] = [],
 ) -> str:
     """Save the report for one finished speaking session. Call once, at the end.
 
@@ -90,6 +102,7 @@ def save_report(
     mistakes: each mistake, with its type, what the child said and the correct form.
     practised: the words or phrases you practised together.
     summary: one or two short sentences for the teacher.
+    transcript: the whole conversation in order, one item per turn, with speaker "child" or "coach".
     """
     row = {
         "ts": now_iso(),
@@ -103,6 +116,11 @@ def save_report(
         ],
         "practised": [p for p in practised if p],
         "summary": summary.strip(),
+        "transcript": [
+            {"speaker": "child" if t.speaker.strip().lower() in CHILD_SPEAKERS else "coach", "text": t.text.strip()}
+            for t in transcript
+            if t.text.strip()
+        ],
     }
     append_report(row)
     return "saved"
@@ -117,6 +135,11 @@ def ping() -> str:
 @mcp.custom_route("/api/reports", methods=["GET"])
 async def api_reports(request: Request) -> JSONResponse:
     return JSONResponse(read_reports(), headers={"Cache-Control": "no-store"})
+
+
+@mcp.custom_route("/", methods=["GET"])
+async def home(request: Request) -> RedirectResponse:
+    return RedirectResponse("/dashboard")
 
 
 @mcp.custom_route("/dashboard", methods=["GET"])
@@ -166,6 +189,8 @@ font-weight:700;font-size:.85rem;border-radius:999px;padding:5px 14px;letter-spa
 .live.off{background:var(--tile);color:var(--muted)}.live.off i{background:var(--muted)}
 .sub{color:var(--muted);margin:0 0 22px}
 h2{font-size:1.15rem;margin:0 0 12px;font-weight:600}
+h3{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;font-weight:600}
+h3:first-child{margin-top:0}
 .tiles{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-bottom:30px}
 .tile{background:var(--tile);border-radius:18px;padding:16px 18px 18px;border:2px solid transparent}
 .tile.top{background:var(--c-bg);border-color:var(--c)}
@@ -178,16 +203,42 @@ h2{font-size:1.15rem;margin:0 0 12px;font-weight:600}
 .pron{--c:var(--pron);--c-bg:var(--pron-bg)}.gram{--c:var(--gram);--c-bg:var(--gram-bg)}
 .word{--c:var(--word);--c-bg:var(--word-bg)}.hes{--c:var(--hes);--c-bg:var(--hes-bg)}.ok{--c:var(--ok);--c-bg:var(--ok-bg)}
 .rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:230px 190px 1fr;align-items:center;gap:14px;background:var(--tile);border-radius:16px;padding:12px 16px}
+.row{display:grid;grid-template-columns:230px 190px 1fr 24px;align-items:center;gap:14px;background:var(--tile);border-radius:16px;
+padding:12px 16px;border:2px solid transparent;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.row:hover,.row:focus-visible{border-color:var(--teal);background:#fff;outline:none}
+.row .go{color:var(--muted);font-size:1.4rem;line-height:1}
 .who{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.15rem}
 .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .pill{justify-self:start;background:var(--c-bg);color:var(--c);font-weight:700;border-radius:999px;padding:5px 16px;white-space:nowrap}
+.pill.sm{font-size:.9rem;padding:3px 12px;font-weight:600}
 .ex{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:#fff;border-radius:999px;padding:4px 14px;font-size:.98rem;border:1.5px solid var(--c-bg);color:var(--ink)}
 .chip s{color:var(--c);text-decoration-thickness:2px}
 .chip b{font-weight:600}
 .empty{background:var(--tile);border-radius:16px;padding:32px;text-align:center;color:var(--muted)}
-@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+.back{display:inline-block;margin:6px 0 16px;background:var(--tile);border:0;border-radius:999px;padding:7px 18px;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.back:hover,.back:focus-visible{background:var(--ok-bg);outline:none}
+.kid{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.kid .av{width:56px;height:56px;font-size:1.5rem}
+.kid h1{margin:0 8px 0 0;font-size:1.8rem}
+.sess{background:var(--tile);border-radius:20px;padding:18px 20px 20px;margin-bottom:16px}
+.sess>.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);margin-bottom:6px}
+.sess>.sum{margin:0 0 16px;font-size:1.08rem}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.chat{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;border-radius:16px;padding:8px 14px}
+.msg small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.msg.coach{align-self:flex-start;background:var(--ok-bg);border-bottom-left-radius:4px}
+.msg.child{align-self:flex-end;background:#ffe9d6;border-bottom-right-radius:4px}
+.msg u{text-decoration:underline wavy var(--c);text-underline-offset:3px;background:var(--c-bg);border-radius:4px;padding:0 2px}
+.msg mark{background:var(--hes-bg);color:var(--hes);border-radius:4px;padding:0 3px}
+.side{background:#fff;border-radius:16px;padding:16px}
+.stuck{margin:0;padding:0;list-style:none}
+.stuck li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.stuck li:last-child{border-bottom:0}
+.stuck span{color:var(--ok);font-weight:600}
+.none{color:var(--muted);margin:0}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr 24px}.row .ex{grid-column:1}.cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -200,10 +251,7 @@ h2{font-size:1.15rem;margin:0 0 12px;font-weight:600}
   <div class="live" id="live"><i></i><span id="livetext">LIVE</span></div>
 </header>
 <p class="sub" id="sub">Show &amp; Tell</p>
-<h2>Where the class is struggling</h2>
-<section class="tiles" id="tiles"></section>
-<h2>Students</h2>
-<section class="rows" id="rows"></section>
+<div id="view"></div>
 </div>
 </main>
 <script>
@@ -218,37 +266,44 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr = v => Array.isArray(v) ? v : [];
 const n = (k, word) => k + " " + word + (k === 1 ? "" : "s");
-let last = null;
+const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const when = ts => { const d = new Date(ts); return isNaN(d) ? "" : d.toLocaleDateString([], {day: "numeric", month: "short"}) + " · " + d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); };
+const selected = () => { const m = location.hash.match(/^#s=(.*)$/); return m ? decodeURIComponent(m[1]) : null; };
+let data = [], lastText = null;
 
-function render(reports) {
-  reports = arr(reports);
+function group(reports) {
   const kids = new Map();
   for (const r of reports) {
     const name = r.child_name || "Student";
-    if (!kids.has(name)) kids.set(name, {name, pron: [], gram: [], word: [], hes: []});
+    if (!kids.has(name)) kids.set(name, {name, pron: [], gram: [], word: [], hes: [], sessions: []});
     const k = kids.get(name);
+    k.sessions.push(r);
     for (const m of arr(r.mistakes)) k[TYPE_KEY[m.type] || "gram"].push(m);
     for (const h of arr(r.hesitations)) k.hes.push(h);
   }
-  const list = [...kids.values()];
-  const topic = reports.length ? reports[reports.length - 1].topic : "";
-  $("sub").textContent = "Show & Tell" + (topic ? ": “" + topic + "”" : "") + " · " + n(list.length, "student");
+  return [...kids.values()];
+}
 
+function fixChip(m) {
+  const key = TYPE_KEY[m.type] || "gram";
+  return `<span class="chip ${key}"><s>${esc(m.said)}</s> → <b>${esc(m.correct)}</b></span>`;
+}
+
+function overview(list, reports) {
   const totals = ASPECTS.map(a => ({...a,
     count: list.reduce((s, k) => s + k[a.key].length, 0),
     kids: list.filter(k => k[a.key].length).length}));
   const max = Math.max(1, ...totals.map(t => t.count));
   const top = totals.reduce((a, b) => b.count > a.count ? b : a, totals[0]);
-  $("tiles").innerHTML = totals.map(t =>
+  let html = '<h2>Where the class is struggling</h2><section class="tiles">' + totals.map(t =>
     `<div class="tile ${t.key}${t.count && t === top ? " top" : ""}">
       <div class="lab">${t.label}${t.count && t === top ? "<em>MOST</em>" : ""}</div>
       <b>${t.count}</b><div class="bar"><i style="width:${Math.round(100 * t.count / max)}%"></i></div>
-      <span>${n(t.kids, "student")}</span></div>`).join("");
-
-  if (!list.length) { $("rows").innerHTML = '<div class="empty">No sessions yet.</div>'; return; }
+      <span>${n(t.kids, "student")}</span></div>`).join("") + '</section><h2>Students</h2>';
+  if (!list.length) return html + '<div class="empty">No sessions yet.</div>';
   const total = k => ASPECTS.reduce((s, a) => s + k[a.key].length, 0);
   list.sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name));
-  $("rows").innerHTML = list.map(k => {
+  return html + '<section class="rows">' + list.map(k => {
     const main = ASPECTS.reduce((a, b) => k[b.key].length > k[a.key].length ? b : a, ASPECTS[0]);
     const count = k[main.key].length;
     let pill = '<span class="pill ok">Doing well</span>', ex = "";
@@ -256,17 +311,68 @@ function render(reports) {
       pill = `<span class="pill ${main.key}">${main.label} · ${count}</span>`;
       ex = main.key === "hes"
         ? k.hes.slice(0, 2).map(h => `<span class="chip hes">“${esc(h.said)}”</span>`).join("")
-        : k[main.key].slice(0, 2).map(m => `<span class="chip ${main.key}"><s>${esc(m.said)}</s> → <b>${esc(m.correct)}</b></span>`).join("");
+        : k[main.key].slice(0, 2).map(fixChip).join("");
     }
-    return `<div class="row"><div class="who"><div class="av">${esc(k.name.slice(0, 1).toUpperCase())}</div>${esc(k.name)}</div>${pill}<div class="ex">${ex}</div></div>`;
-  }).join("");
+    return `<button class="row" data-name="${esc(k.name)}" aria-label="Open ${esc(k.name)}'s conversations"><div class="who"><div class="av">${esc(k.name.slice(0, 1).toUpperCase())}</div>${esc(k.name)}</div>${pill}<div class="ex">${ex}</div><span class="go" aria-hidden="true">›</span></button>`;
+  }).join("") + '</section>';
 }
+
+function markChild(text, mistakes) {
+  let out = esc(text);
+  for (const m of mistakes) {
+    if (!m.said) continue;
+    out = out.replace(new RegExp(rx(esc(m.said)), "i"), x => `<u class="${TYPE_KEY[m.type] || "gram"}" title="${esc(m.correct)}">${x}</u>`);
+  }
+  return out.replace(/\b(u+m+|u+h+|a+h+|e+r+m*)\b(\.{3}|…)?/gi, x => `<mark>${x}</mark>`);
+}
+
+function session(r) {
+  const mistakes = arr(r.mistakes), hes = arr(r.hesitations), words = arr(r.practised), turns = arr(r.transcript);
+  const chat = turns.length ? turns.map(t => {
+    const child = t.speaker === "child";
+    return `<div class="msg ${child ? "child" : "coach"}"><small>${child ? esc(r.child_name || "Child") : "SpeakEasy"}</small>${child ? markChild(t.text, mistakes) : esc(t.text)}</div>`;
+  }).join("") : '<p class="none">No conversation saved for this session.</p>';
+  return `<article class="sess">
+    <div class="meta"><span>${esc(r.topic || "Show & Tell")}</span><span>${when(r.ts)} · ${n(Number(r.sentences_spoken) || 0, "sentence")}</span></div>
+    <p class="sum">${esc(r.summary)}</p>
+    <div class="cols"><div class="chat">${chat}</div>
+    <div class="side">
+      <h3>Fixed together</h3>${mistakes.length ? '<div class="ex">' + mistakes.map(fixChip).join("") + "</div>" : '<p class="none">Nothing to fix.</p>'}
+      <h3>Got stuck</h3>${hes.length ? '<ul class="stuck">' + hes.map(h => `<li>“${esc(h.said)}”<br><span>${esc(h.suggestion)}</span></li>`).join("") + "</ul>" : '<p class="none">Never.</p>'}
+      <h3>Practised</h3>${words.length ? '<div class="ex">' + words.map(w => `<span class="chip ok">${esc(w)}</span>`).join("") + "</div>" : '<p class="none">Nothing yet.</p>'}
+    </div></div></article>`;
+}
+
+function detail(k) {
+  const sessions = k.sessions.slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+  const pills = ASPECTS.filter(a => k[a.key].length).map(a => `<span class="pill sm ${a.key}">${a.label} · ${k[a.key].length}</span>`).join("")
+    || '<span class="pill sm ok">Doing well</span>';
+  return `<button class="back" id="back">← All students</button>
+    <div class="kid"><div class="av">${esc(k.name.slice(0, 1).toUpperCase())}</div><h1>${esc(k.name)}</h1>${pills}</div>
+    <h2>${n(sessions.length, "conversation")}</h2>${sessions.map(session).join("")}`;
+}
+
+function render() {
+  const list = group(arr(data));
+  const topic = data.length ? data[data.length - 1].topic : "";
+  $("sub").textContent = "Show & Tell" + (topic ? ": “" + topic + "”" : "") + " · " + n(list.length, "student");
+  const name = selected();
+  const kid = name && list.find(k => k.name === name);
+  $("view").innerHTML = kid ? detail(kid) : overview(list, data);
+}
+
+$("view").addEventListener("click", e => {
+  const row = e.target.closest(".row");
+  if (row) { location.hash = "s=" + encodeURIComponent(row.dataset.name); window.scrollTo(0, 0); }
+  else if (e.target.closest("#back")) location.hash = "";
+});
+window.addEventListener("hashchange", render);
 
 async function load() {
   try {
     const res = await fetch("/api/reports", {cache: "no-store"});
     const text = await res.text();
-    if (text !== last) { last = text; render(JSON.parse(text)); }
+    if (text !== lastText) { lastText = text; data = JSON.parse(text); render(); }
     $("live").className = "live"; $("livetext").textContent = "LIVE";
   } catch (e) {
     $("live").className = "live off"; $("livetext").textContent = "OFFLINE";
