@@ -1,0 +1,2 @@
+# v1 SDK (FastMCP). mcp 2.x renamed FastMCP to MCPServer.
+mcp>=1.30.0,<2
