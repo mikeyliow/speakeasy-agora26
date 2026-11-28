@@ -4,7 +4,7 @@
 - GET /dashboard     live teacher dashboard (self-contained HTML, refreshes every 3 s);
                      click a student to read their conversations
 - GET /api/reports   every saved report as a JSON array
-- GET /demo.mp4      the concept video shown on the "How it works" tab
+- GET /demo.mp4      the demo video shown on the "How it works" tab
 
 The port comes from the PORT environment variable (default 8765).
 
@@ -177,6 +177,7 @@ DASHBOARD_HTML = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SpeakEasy for teachers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 23v8l9-8z' fill='%2356c6b0'/%3E%3Crect x='2' y='3' width='28' height='22' rx='9' fill='%2356c6b0'/%3E%3Ccircle cx='11.5' cy='13' r='2.7' fill='%232b2d42'/%3E%3Ccircle cx='20.5' cy='13' r='2.7' fill='%232b2d42'/%3E%3Cpath d='M12.5 18.5q3.5 3 7 0' fill='none' stroke='%232b2d42' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#fff4e8;--card:#fff;--ink:#2b2d42;--muted:#7b7a8c;--tile:#f5f4fa;--line:#efeaf3;
 --coral:#f0875a;--teal:#56c6b0;
@@ -304,7 +305,7 @@ padding:12px 16px;border:2px solid transparent;width:100%;text-align:left;font:i
 <h2>How to use it</h2>
 <section class="demo">
   <figure><video src="/demo.mp4" controls preload="metadata" playsinline></video>
-    <figcaption>Concept video. The per-word live view shown in it is not built; this dashboard updates when a session ends.</figcaption></figure>
+    <figcaption>50-second demo. A teammate plays Adam, 5, in a real voice take.</figcaption></figure>
   <div>
     <ol class="use">
       <li>Give each child a device. They press the orange AI button.</li>

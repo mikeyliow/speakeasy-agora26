@@ -77,7 +77,7 @@ async def main() -> int:
 
     page = get("/dashboard")
     assert "for teachers" in page and "/api/reports" in page
-    assert 'src="http' not in page and "<link" not in page and "@import" not in page, "dashboard must not load external assets"
+    assert 'src="http' not in page and 'rel="stylesheet"' not in page and "@import" not in page, "dashboard must not load external assets"
     print("dashboard: %d bytes, no external assets" % len(page))
     print("PASS")
     return 0

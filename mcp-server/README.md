@@ -7,7 +7,7 @@ One file, one process (`server.py`), on port 8765 (or `PORT` if set):
 | `/mcp` | MCP endpoint (streamable HTTP) that the Bot Station agent calls |
 | `/dashboard` | Live teacher dashboard: where the class and each student are struggling. Click a student to read their conversations. Refreshes every 3 seconds |
 | `/api/reports` | Every saved report, as a JSON array |
-| `/demo.mp4` | The concept video shown on the dashboard's "How it works" tab |
+| `/demo.mp4` | The demo video shown on the dashboard's "How it works" tab |
 
 When a child finishes a session, the agent calls `save_report` once. The server appends one line to `data/reports.jsonl`, and the dashboard shows it within 3 seconds. Text only: no audio, no database.
 

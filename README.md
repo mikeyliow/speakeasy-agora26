@@ -24,7 +24,7 @@ Replies are 15 words or fewer, apart from the closing report, so the child does 
 
 Live teacher dashboard (sample data): **https://speakeasy-agora26-production.up.railway.app**
 
-Video (2 minutes): **[add video link here]** · 30-second concept video: [docs/demo.mp4](docs/demo.mp4)
+Video (2 minutes): **[add video link here]** · 50-second demo: [docs/demo.mp4](docs/demo.mp4)
 
 Script and shot list: [demo/script.md](demo/script.md) · Test lines: [demo/test-lines.md](demo/test-lines.md)
 

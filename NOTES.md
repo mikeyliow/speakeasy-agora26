@@ -31,7 +31,7 @@ The first version logged every turn (`log_turn`) and built a static page with `t
 - Checked on the live URL: dashboard 200, seven seeded students from `/api/reports`, the video, and `ping` plus the tool list over `/mcp`. The "Add a demo session" button was clicked on the local copy only.
 - The Railway CLI in this folder was resolving to an unrelated project (`heirlight`), so the deploy was run with `--new` into the personal workspace. Nothing in `heirlight` was touched.
 - No persistent volume: reports saved on the live site are lost on restart. No login: anyone with the URL can read it and add sessions.
-- The dashboard has a "How it works" tab with the flow, usage steps, a demo button and reference links. `docs/demo.mp4` (the team's 30-second concept video) is committed and served at `/demo.mp4`.
+- The dashboard has a "How it works" tab with the flow, usage steps, a demo button and reference links. `docs/demo.mp4` (the team's 50-second demo, a real voice take with a teammate playing the child) is committed and served at `/demo.mp4`.
 
 ## Not verified
 
