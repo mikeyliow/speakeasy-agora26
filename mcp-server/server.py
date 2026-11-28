@@ -141,134 +141,125 @@ DASHBOARD_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpeakEasy: teacher dashboard</title>
+<title>SpeakEasy for teachers</title>
 <style>
-:root{--bg:#fff8ef;--card:#fff;--ink:#26242e;--muted:#6a6675;--line:#efe2cf;--accent:#ff8a3d;
---g-bg:#e6f0ff;--g-ink:#12408a;--w-bg:#fff0d6;--w-ink:#7a4a00;--p-bg:#f3e8ff;--p-ink:#5a2a9c;
---h-bg:#e7f6ee;--h-ink:#17623f}
+:root{--bg:#fff4e8;--card:#fff;--ink:#2b2d42;--muted:#7b7a8c;--tile:#f5f4fa;--line:#efeaf3;
+--coral:#f0875a;--teal:#56c6b0;
+--pron:#7b5bd6;--pron-bg:#efeaff;--gram:#3f7fe0;--gram-bg:#e6f0ff;
+--word:#c98a12;--word-bg:#fff1d2;--hes:#e8683f;--hes-bg:#ffe7dc;--ok:#1f8f6a;--ok-bg:#dcf3ea}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:1400px;margin:0 auto;padding:24px 20px 56px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{margin:0;font-size:2rem}
-.live{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:1rem}
-.dot{width:12px;height:12px;border-radius:50%;background:#2fa866}
-.off .dot{background:#d0453a}
-.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:28px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;border-top:6px solid var(--accent)}
-.stat b{display:block;font-size:2.6rem;line-height:1.1}
-.stat span{color:var(--muted)}
-.stat.grammar{border-top-color:var(--g-ink)}.stat.wrong_word{border-top-color:var(--w-ink)}
-.stat.pronunciation{border-top-color:var(--p-ink)}.stat.stuck{border-top-color:var(--h-ink)}
-h2{font-size:1.3rem;margin:0 0 12px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));align-items:start;margin-bottom:32px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.who{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.avatar{flex:none;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;display:flex;
-align-items:center;justify-content:center;font-weight:700;font-size:1.5rem}
-.who h3{margin:0;font-size:1.5rem;line-height:1.2}
-.who small{color:var(--muted);font-size:.95rem}
-.summary{margin:0 0 6px;font-size:1.1rem}
-h4{margin:16px 0 8px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border-radius:999px;padding:5px 14px;font-size:1.05rem}
-.chip i{font-style:normal;text-decoration:line-through;opacity:.75}
-.chip b{font-weight:700}
-.grammar{background:var(--g-bg);color:var(--g-ink)}
-.wrong_word{background:var(--w-bg);color:var(--w-ink)}
-.pronunciation{background:var(--p-bg);color:var(--p-ink)}
-.word{background:var(--h-bg);color:var(--h-ink)}
-.hes{margin:0;padding:0;list-style:none}
-.hes li{padding:6px 0;border-bottom:1px dashed var(--line)}
-.hes li:last-child{border-bottom:0}
-.hes .tip{color:var(--h-ink);font-weight:600}
-.none{color:var(--muted);margin:0}
-.legend{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px;font-size:.95rem}
-.legend .chip{font-size:.95rem;padding:3px 12px}
-.feed{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px}
-.feed li{display:grid;grid-template-columns:90px 1fr;gap:6px 16px;padding:14px 20px;border-bottom:1px solid var(--line)}
-.feed li:last-child{border-bottom:0}
-.feed time{color:var(--muted);font-variant-numeric:tabular-nums}
-.feed .meta{color:var(--muted);font-size:.95rem}
-.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:36px;text-align:center;color:var(--muted)}
-@media(max-width:560px){body{font-size:16px}h1{font-size:1.5rem}.feed li{grid-template-columns:1fr}}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);position:relative;overflow-x:hidden;
+font:18px/1.4 Poppins,"Avenir Next",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.blob{position:fixed;border-radius:50%;z-index:0}
+.b1{width:300px;height:300px;background:#dcefe8;top:-90px;right:-70px}
+.b2{width:340px;height:340px;background:#ffe3c7;bottom:-130px;left:-110px}
+.b3{width:170px;height:170px;background:#ebe6f8;bottom:-90px;left:46%}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+.panel{background:var(--card);border-radius:26px;padding:28px 30px 30px;box-shadow:0 10px 40px rgba(120,80,30,.10)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+header svg{width:44px;height:44px;flex:none}
+.brand{font-size:1.7rem;font-weight:700}
+.brand small{font-size:1.05rem;font-weight:400;color:var(--muted);margin-left:6px}
+.live{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--hes-bg);color:var(--hes);
+font-weight:700;font-size:.85rem;border-radius:999px;padding:5px 14px;letter-spacing:.04em}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--hes)}
+.live.off{background:var(--tile);color:var(--muted)}.live.off i{background:var(--muted)}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:1.15rem;margin:0 0 12px;font-weight:600}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);margin-bottom:30px}
+.tile{background:var(--tile);border-radius:18px;padding:16px 18px 18px;border:2px solid transparent}
+.tile.top{background:var(--c-bg);border-color:var(--c)}
+.tile .lab{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--c)}
+.tile .lab em{font-style:normal;font-size:.72rem;font-weight:700;letter-spacing:.05em;background:var(--c);color:#fff;border-radius:999px;padding:2px 9px}
+.tile b{display:block;font-size:3.2rem;line-height:1.15;font-weight:700}
+.tile span{color:var(--muted);font-size:.95rem}
+.bar{height:9px;border-radius:9px;background:#e7e5f0;margin:8px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.pron{--c:var(--pron);--c-bg:var(--pron-bg)}.gram{--c:var(--gram);--c-bg:var(--gram-bg)}
+.word{--c:var(--word);--c-bg:var(--word-bg)}.hes{--c:var(--hes);--c-bg:var(--hes-bg)}.ok{--c:var(--ok);--c-bg:var(--ok-bg)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:230px 190px 1fr;align-items:center;gap:14px;background:var(--tile);border-radius:16px;padding:12px 16px}
+.who{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.15rem}
+.av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.pill{justify-self:start;background:var(--c-bg);color:var(--c);font-weight:700;border-radius:999px;padding:5px 16px;white-space:nowrap}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border-radius:999px;padding:4px 14px;font-size:.98rem;border:1.5px solid var(--c-bg);color:var(--ink)}
+.chip s{color:var(--c);text-decoration-thickness:2px}
+.chip b{font-weight:600}
+.empty{background:var(--tile);border-radius:16px;padding:32px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <main>
+<div class="panel">
 <header>
-  <h1>SpeakEasy · Teacher dashboard</h1>
-  <div class="live" id="live"><span class="dot"></span><span id="livetext">Connecting…</span></div>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8H19l-10 8 2-8.4A8 8 0 0 1 2 28V14a8 8 0 0 1 8-8z" fill="#56c6b0"/><circle cx="17" cy="18" r="4.2" fill="#fff"/><circle cx="31" cy="18" r="4.2" fill="#fff"/><circle cx="18" cy="18.5" r="2" fill="#2b2d42"/><circle cx="32" cy="18.5" r="2" fill="#2b2d42"/><path d="M19.5 26.5c2.5 2.6 6.5 2.6 9 0" fill="none" stroke="#2b2d42" stroke-width="2" stroke-linecap="round"/></svg>
+  <div class="brand">SpeakEasy<small>for teachers</small></div>
+  <div class="live" id="live"><i></i><span id="livetext">LIVE</span></div>
 </header>
-<section class="stats" id="stats"></section>
-<h2>Children</h2>
-<div class="legend">
-  <span class="chip grammar">Grammar</span><span class="chip wrong_word">Wrong word</span>
-  <span class="chip pronunciation">Pronunciation</span>
+<p class="sub" id="sub">Show &amp; Tell</p>
+<h2>Where the class is struggling</h2>
+<section class="tiles" id="tiles"></section>
+<h2>Students</h2>
+<section class="rows" id="rows"></section>
 </div>
-<section id="children"></section>
-<h2>Session feed</h2>
-<section id="feed"></section>
 </main>
 <script>
-const TYPES = {grammar: "Grammar", wrong_word: "Wrong word", pronunciation: "Pronunciation"};
+const ASPECTS = [
+  {key: "pron", label: "Pronunciation"},
+  {key: "gram", label: "Grammar"},
+  {key: "word", label: "Wrong words"},
+  {key: "hes",  label: "Hesitation"}
+];
+const TYPE_KEY = {pronunciation: "pron", grammar: "gram", wrong_word: "word"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr = v => Array.isArray(v) ? v : [];
-const time = ts => { const d = new Date(ts); return isNaN(d) ? "" : d.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); };
-const isToday = ts => new Date(ts).toDateString() === new Date().toDateString();
-const kind = t => TYPES[t] ? t : "grammar";
 const n = (k, word) => k + " " + word + (k === 1 ? "" : "s");
 let last = null;
 
-function chips(mistakes) {
-  if (!mistakes.length) return '<p class="none">No mistakes this time.</p>';
-  return '<div class="chips">' + mistakes.map(m =>
-    `<span class="chip ${kind(m.type)}" title="${TYPES[kind(m.type)]}"><i>${esc(m.said)}</i> → <b>${esc(m.correct)}</b></span>`).join("") + "</div>";
-}
-
 function render(reports) {
-  reports = arr(reports).slice().sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-  const today = reports.filter(r => isToday(r.ts));
-  const count = t => today.reduce((n, r) => n + arr(r.mistakes).filter(m => kind(m.type) === t).length, 0);
-  const hes = today.reduce((n, r) => n + arr(r.hesitations).length, 0);
-  $("stats").innerHTML =
-    `<div class="stat"><b>${today.length}</b><span>sessions today</span></div>` +
-    Object.keys(TYPES).map(t => `<div class="stat ${t}"><b>${count(t)}</b><span>${TYPES[t].toLowerCase()} mistakes</span></div>`).join("") +
-    `<div class="stat stuck"><b>${hes}</b><span>hesitations</span></div>`;
-
-  if (!reports.length) {
-    $("children").innerHTML = '<div class="empty">No sessions yet. Reports appear here as soon as a child finishes.</div>';
-    $("feed").innerHTML = "";
-    return;
-  }
-
-  const byChild = new Map();
+  reports = arr(reports);
+  const kids = new Map();
   for (const r of reports) {
     const name = r.child_name || "Student";
-    if (!byChild.has(name)) byChild.set(name, []);
-    byChild.get(name).push(r);
+    if (!kids.has(name)) kids.set(name, {name, pron: [], gram: [], word: [], hes: []});
+    const k = kids.get(name);
+    for (const m of arr(r.mistakes)) k[TYPE_KEY[m.type] || "gram"].push(m);
+    for (const h of arr(r.hesitations)) k.hes.push(h);
   }
-  $("children").innerHTML = '<div class="grid">' + [...byChild].map(([name, list]) => {
-    const r = list[0];
-    const h = arr(r.hesitations), p = arr(r.practised);
-    return `<article class="card">
-      <div class="who"><div class="avatar">${esc(name.slice(0, 1).toUpperCase())}</div>
-        <div><h3>${esc(name)}</h3><small>${esc(r.topic || "Speaking practice")} · ${time(r.ts)} · ${list.length} session${list.length > 1 ? "s" : ""}</small></div></div>
-      <p class="summary">${esc(r.summary || "No summary given.")}</p>
-      <small class="none">${n(Number(r.sentences_spoken) || 0, "sentence")} spoken</small>
-      <h4>Said → correct</h4>${chips(arr(r.mistakes))}
-      <h4>Hesitations</h4>${h.length ? '<ul class="hes">' + h.map(x =>
-        `<li>“${esc(x.said)}” <span class="tip">→ ${esc(x.suggestion)}</span></li>`).join("") + "</ul>" : '<p class="none">None.</p>'}
-      <h4>Words practised</h4>${p.length ? '<div class="chips">' + p.map(w => `<span class="chip word">${esc(w)}</span>`).join("") + "</div>" : '<p class="none">None yet.</p>'}
-    </article>`;
-  }).join("") + "</div>";
+  const list = [...kids.values()];
+  const topic = reports.length ? reports[reports.length - 1].topic : "";
+  $("sub").textContent = "Show & Tell" + (topic ? ": “" + topic + "”" : "") + " · " + n(list.length, "student");
 
-  $("feed").innerHTML = '<ul class="feed">' + reports.map(r =>
-    `<li><time>${time(r.ts)}</time><div><b>${esc(r.child_name || "Student")}</b> · ${esc(r.topic || "Speaking practice")}
-      <div>${esc(r.summary)}</div>
-      <div class="meta">${n(Number(r.sentences_spoken) || 0, "sentence")} · ${n(arr(r.mistakes).length, "mistake")} · ${n(arr(r.hesitations).length, "hesitation")}</div></div></li>`).join("") + "</ul>";
+  const totals = ASPECTS.map(a => ({...a,
+    count: list.reduce((s, k) => s + k[a.key].length, 0),
+    kids: list.filter(k => k[a.key].length).length}));
+  const max = Math.max(1, ...totals.map(t => t.count));
+  const top = totals.reduce((a, b) => b.count > a.count ? b : a, totals[0]);
+  $("tiles").innerHTML = totals.map(t =>
+    `<div class="tile ${t.key}${t.count && t === top ? " top" : ""}">
+      <div class="lab">${t.label}${t.count && t === top ? "<em>MOST</em>" : ""}</div>
+      <b>${t.count}</b><div class="bar"><i style="width:${Math.round(100 * t.count / max)}%"></i></div>
+      <span>${n(t.kids, "student")}</span></div>`).join("");
+
+  if (!list.length) { $("rows").innerHTML = '<div class="empty">No sessions yet.</div>'; return; }
+  const total = k => ASPECTS.reduce((s, a) => s + k[a.key].length, 0);
+  list.sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name));
+  $("rows").innerHTML = list.map(k => {
+    const main = ASPECTS.reduce((a, b) => k[b.key].length > k[a.key].length ? b : a, ASPECTS[0]);
+    const count = k[main.key].length;
+    let pill = '<span class="pill ok">Doing well</span>', ex = "";
+    if (count) {
+      pill = `<span class="pill ${main.key}">${main.label} · ${count}</span>`;
+      ex = main.key === "hes"
+        ? k.hes.slice(0, 2).map(h => `<span class="chip hes">“${esc(h.said)}”</span>`).join("")
+        : k[main.key].slice(0, 2).map(m => `<span class="chip ${main.key}"><s>${esc(m.said)}</s> → <b>${esc(m.correct)}</b></span>`).join("");
+    }
+    return `<div class="row"><div class="who"><div class="av">${esc(k.name.slice(0, 1).toUpperCase())}</div>${esc(k.name)}</div>${pill}<div class="ex">${ex}</div></div>`;
+  }).join("");
 }
 
 async function load() {
@@ -276,11 +267,9 @@ async function load() {
     const res = await fetch("/api/reports", {cache: "no-store"});
     const text = await res.text();
     if (text !== last) { last = text; render(JSON.parse(text)); }
-    $("live").className = "live";
-    $("livetext").textContent = "Live · updated " + new Date().toLocaleTimeString();
+    $("live").className = "live"; $("livetext").textContent = "LIVE";
   } catch (e) {
-    $("live").className = "live off";
-    $("livetext").textContent = "Server not reachable";
+    $("live").className = "live off"; $("livetext").textContent = "OFFLINE";
   }
 }
 load();

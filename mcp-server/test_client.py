@@ -70,7 +70,7 @@ async def main() -> int:
     assert mine[1]["child_name"] == "Student" and mine[1]["mistakes"] == []
 
     page = get("/dashboard")
-    assert "Teacher dashboard" in page and "/api/reports" in page
+    assert "for teachers" in page and "/api/reports" in page
     assert "http://" not in page and "https://" not in page, "dashboard must not load external assets"
     print("dashboard: %d bytes, no external assets" % len(page))
     print("PASS")

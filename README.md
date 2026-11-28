@@ -16,7 +16,7 @@ Physical AI Hackathon Malaysia 2026 (Agora × Espressif) · **Track: Social Impa
 - **Show-and-tell.** Each child tells their device a short story: "What did you do on the weekend?" It listens first and does not interrupt to correct.
 - **Hesitation support.** When a child says "um" or stops mid-sentence, it finishes the sentence with them: "You can say: And then we ate ice cream."
 - **Gentle correction.** It never says "wrong". After the story it practises each mistake once: "We say: I went to the zoo. Your turn!" Then it tells the child their own short report.
-- **Teacher insights.** When a child finishes, the coach saves a short text report. A live dashboard shows each child's mistakes, hesitations and words practised.
+- **Teacher insights.** When a child finishes, the coach saves a short text report. A live dashboard shows where the class and each child are struggling: pronunciation, grammar, wrong words or hesitation.
 
 Replies are 15 words or fewer, apart from the closing report, so the child does most of the talking.
 
@@ -125,9 +125,9 @@ The coaching behaviour lives in the [bot/](bot/) folder:
 
 *The dashboard showing the sample data in this repo.*
 
-- **Header:** sessions today, mistakes by type (grammar, wrong word, pronunciation) and hesitations.
-- **One card per child:** the latest session summary, mistakes as "said → correct" chips coloured by type, hesitations with the suggestion given, and words practised.
-- **Session feed:** newest first. The page refreshes every 3 seconds, so a report appears moments after a child finishes.
+- **Where the class is struggling:** four totals (pronunciation, grammar, wrong words, hesitation), with the biggest one marked.
+- **Students:** one row per child with their main struggle and two examples, such as "tree monkeys → three monkeys". A child with no issues shows "Doing well".
+- The page refreshes every 3 seconds, so a report appears moments after a child finishes.
 
 ```bash
 cd mcp-server && python3.12 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && python server.py --seed

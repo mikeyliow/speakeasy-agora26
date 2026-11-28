@@ -5,7 +5,7 @@ One file, one process (`server.py`), on port 8765:
 | Path | What it is |
 |---|---|
 | `/mcp` | MCP endpoint (streamable HTTP) that the Bot Station agent calls |
-| `/dashboard` | Live teacher dashboard, refreshes every 3 seconds |
+| `/dashboard` | Live teacher dashboard: where the class and each student are struggling. Refreshes every 3 seconds |
 | `/api/reports` | Every saved report, as a JSON array |
 
 When a child finishes a session, the agent calls `save_report` once. The server appends one line to `data/reports.jsonl`, and the dashboard shows it within 3 seconds. Text only: no audio, no database.
@@ -51,7 +51,7 @@ cloudflared tunnel --url http://localhost:8765
 
 Flags:
 
-- `--seed` loads the sample sessions from `../teacher-report/sample_reports.jsonl` (3 children, show-and-tell), stamped with today's time. It skips samples that are already loaded.
+- `--seed` loads the sample sessions from `../teacher-report/sample_reports.jsonl` (7 children, show-and-tell), stamped with today's time. It skips samples that are already loaded.
 - `--reset` deletes `data/reports.jsonl` first. For a clean demo start: `python server.py --reset --seed`, or `--reset` alone for an empty dashboard.
 
 ## Test
