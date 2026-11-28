@@ -32,6 +32,8 @@ def load(path):
             row = json.loads(line)
         except ValueError:
             continue
+        if row.get("child_id") == "test-child":  # rows written by mcp-server/test_client.py
+            continue
         if row.get("child_id") and row.get("child_said") is not None:
             rows.append(row)
     return rows
